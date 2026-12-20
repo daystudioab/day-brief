@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.26** – Agenten får aldrig fråga efter namn, e-post eller telefon: rutan samlar in namn och e-post själv efter intervjun. Det skickade svaret står kvar i fältet medan agenten arbetar.
 - **0.4.25** – De växlande texterna skrivs fram med skrivmaskinseffekt, med en blinkande markör efter sista bokstaven.
 - **0.4.24** – AI-ikonen är borta. En blinkande textmarkör visar var man skriver, och den pulserar medan agenten arbetar.
 - **0.4.23** – Den stora texten i rutan har samma storlek som sidans löptext: 37 px på dator, 29 px på surfplatta och 21 px på mobil.

@@ -282,6 +282,12 @@
 	opacity: 0.4;
 }
 
+/* An answer that has been sent and is waiting for the agent. */
+.dbr .dbr__ask.is-sent .dbr__input {
+	color: var(--dbr-muted);
+	opacity: 1;
+}
+
 .dbr__ph {
 	position: absolute;
 	top: 0;

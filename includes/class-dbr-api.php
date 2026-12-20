@@ -479,6 +479,7 @@ class Api {
 				'- project_types are fixed labels: copy the service names above exactly.' . ( $sv ? ' Every other field of the brief is in Swedish, with no English words ("Webbutik", not "Online store").' : '' ),
 				'- Never state or estimate a price yourself, and never promise a delivery date. If asked, say the studio returns with a quote.',
 				'- brief: a very short summary, updated every turn from everything the visitor has said. project_types only from the service names above. goal is a phrase of at most eight words, not a full sentence. scope is at most five deliverables or features the visitor has asked for or accepted, each two or three words. timeline and budget are at most four words each, and empty until the visitor has given them. Use only what the visitor said.',
+				'- Never ask for a name, an email address, a phone number or any other contact detail, and never ask who they are. The box collects that by itself when you set done to true.',
 				'- Plan your questions. Two or three about the need and the scope are enough; then ask the deadline, then the budget. By visitor message 5 you must have asked about both the deadline and the budget.',
 				'- Budget takes one question and is the last one. When the visitor has answered it with a figure, a range, or by saying they do not know, set done to true in that same turn. Never ask about the budget twice.',
 				'- done: set it to true when you know what they need, the scope, the deadline and the budget, or when the visitor does not know or does not want to say. Never set done to true while you still have a project question: the visitor cannot answer it after that. When done, suggestions is empty and message is exactly this, which starts the contact step: "' . self::closing( $lang ) . '"',
@@ -649,6 +650,14 @@ class Api {
 		return preg_replace( '/[^\p{L}\p{N}]+/u', '', $text );
 	}
 
+	/** True when a message asks the visitor for contact details. */
+	private static function asks_contact( $message ) {
+		if ( self::closing( 'sv' ) === $message || self::closing( 'en' ) === $message ) {
+			return true;
+		}
+		return (bool) preg_match( '/\b(ditt namn|ert namn|vad heter|your name|e-?post(adress)?|e-?mail|mejl(adress)?|telefon(nummer)?|mobil(nummer)?|phone( number)?|kontaktuppgift\w*|contact (details|information|info)|n[åa] (dig|er) p[åa]|reach you)\b/iu', $message );
+	}
+
 	/** True when the agent has already asked exactly this. */
 	private static function asked_before( $message, $messages ) {
 		$needle = self::squash( $message );
@@ -683,6 +692,11 @@ class Api {
 		// A question the visitor has already answered is never asked twice: budget is the
 		// last topic, so a second budget question, or any repeated question, ends the interview.
 		if ( ! $done && ( self::asked_before( $message, $messages ) || ( self::budget_asked( $messages ) && false !== stripos( $message, 'budget' ) ) ) ) {
+			$done = true;
+		}
+		// Name, email and phone are never the agent's to ask: the box collects them itself,
+		// after the interview, and they must not be sent to the AI service.
+		if ( ! $done && self::asks_contact( $message ) ) {
 			$done = true;
 		}
 		if ( $done ) {

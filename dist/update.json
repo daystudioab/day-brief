@@ -1,11 +1,12 @@
 {
-  "version": "0.4.25",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.25.zip",
-  "sha256": "21390a5a8226e38826b68a4dab0303a92950a7dd721b50185076da253af005de",
+  "version": "0.4.26",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.26.zip",
+  "sha256": "09f7a5dfe3dd6d8ef4df977492088ef6161b3111810e0a4e195d020947f57f40",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "De växlande texterna skrivs fram med skrivmaskinseffekt, med en blinkande markör efter sista bokstaven"
+    "Agenten får aldrig fråga efter namn, e-post eller telefon",
+    "Det skickade svaret står kvar i fältet medan agenten arbetar"
   ]
 }

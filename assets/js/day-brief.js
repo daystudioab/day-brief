@@ -818,10 +818,7 @@
 				input.setAttribute('maxlength', String(MAX_REPLY));
 			}
 			addToLog(asked, text);
-			input.value = '';
-			grow();
 			showPlaceholder(t.answer_ph);
-			syncPlaceholder();
 			input.setAttribute('aria-label', t.answer_label);
 			say('');
 
@@ -830,16 +827,37 @@
 				return;
 			}
 
+			/* The answer stays in the field, dimmed, until the agent's next words arrive: no empty prompt in between. */
+			input.value = text;
+			ask.classList.add('is-sent');
+			grow();
+			syncPlaceholder();
+			var cleared = false;
+			function clearSent() {
+				if (cleared) {
+					return;
+				}
+				cleared = true;
+				ask.classList.remove('is-sent');
+				input.value = '';
+				grow();
+				syncPlaceholder();
+			}
+
 			showChips([], false);
 			showQuestion('');
 			setBusy(true);
 			stick();
-			askAgent(streamQuestion)
+			askAgent(function (words) {
+				clearSent();
+				streamQuestion(words);
+			})
 				.then(function (res) {
 					setBusy(false);
 					if (!res.ok || !res.data.step) {
 						throw res;
 					}
+					clearSent();
 					var step = res.data.step;
 					messages.push({ role: 'assistant', text: step.message });
 					brief = step.brief;
@@ -871,6 +889,8 @@
 						log.hidden = !log.children.length;
 					}
 					showQuestion(asked);
+					cleared = true;
+					ask.classList.remove('is-sent');
 					input.value = text;
 					grow();
 					syncPlaceholder();
