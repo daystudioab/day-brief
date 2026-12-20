@@ -132,6 +132,8 @@
 		/* The frame: keep the newest part in view, fade what leaves        */
 		/* ---------------------------------------------------------------- */
 
+		var settle = null;
+
 		function markScrolled() {
 			scroller.classList.toggle('is-scrolled', scroller.scrollTop > 4);
 		}
@@ -146,6 +148,12 @@
 				scroller.scrollTop = top;
 			} else {
 				scroller.scrollTo({ top: top, behavior: 'smooth' });
+				/* Content that arrives during the glide would leave it short of the end. */
+				clearTimeout(settle);
+				settle = setTimeout(function () {
+					scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight;
+					markScrolled();
+				}, 450);
 			}
 			markScrolled();
 		}
@@ -696,8 +704,8 @@
 			name.setAttribute('aria-invalid', nameOk ? 'false' : 'true');
 			email.setAttribute('aria-invalid', emailOk ? 'false' : 'true');
 			if (!nameOk || !emailOk) {
+				(nameOk ? email : name).focus({ preventScroll: true });
 				say(t.err_contact, true);
-				(nameOk ? email : name).focus();
 				return;
 			}
 
