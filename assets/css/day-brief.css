@@ -45,11 +45,6 @@
 	border: 1px solid var(--dbr-line);
 	background: var(--dbr-bg);
 	overflow: hidden;
-	transition: border-color 0.2s ease;
-}
-
-.dbr__frame:focus-within {
-	border-color: var(--dbr-ink);
 }
 
 .dbr__main {
@@ -599,7 +594,6 @@
 	}
 
 	.dbr__ph,
-	.dbr__frame,
 	.dbr .dbr__chip,
 	.dbr .dbr__btn,
 	.dbr .dbr__go,

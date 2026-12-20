@@ -1,12 +1,13 @@
 {
-  "version": "0.4.4",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.4.zip",
-  "sha256": "1bc1418d1fde162f9b8858bfe897299242cd194800365d761b30c7d2c77be411",
+  "version": "0.4.5",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.5.zip",
+  "sha256": "86d1eb16e73c32455d58accf474ca802e9eda557ae603f78207e97e79a3fe1c0",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Sök efter uppdatering hittar en ny version direkt efter att den lagts upp",
-    "Ett klick på ett svarsalternativ går vidare direkt"
+    "Tidigare frågor och svar visas inte längre i rutan",
+    "Kortare brief: mål som en kort fras och högst fem korta punkter i omfattningen",
+    "Ramen byter inte färg när rutan är aktiv"
   ]
 }

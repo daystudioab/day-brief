@@ -497,15 +497,8 @@
 			}
 		}
 
-		function addToLog(asked, answered) {
-			var item = el('div', 'dbr__turn');
-			if (asked) {
-				item.appendChild(el('p', 'dbr__turn-q', asked));
-			}
-			item.appendChild(el('p', 'dbr__turn-a', answered));
-			log.appendChild(item);
-			log.hidden = false;
-		}
+		/* Earlier questions and answers are not shown. The brief beside the box is the record of what was said. */
+		function addToLog() {}
 
 		/* The question while it is still arriving: no animation restarts, the frame follows along. */
 		function streamQuestion(text) {

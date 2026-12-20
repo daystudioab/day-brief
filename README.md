@@ -4,7 +4,7 @@ En ruta med en AI-agent för projektförfrågningar, för WordPress och Elemento
 
 - Fungerar på svenska och engelska. Agenten följer det språk besökaren skriver på, och rutans egna texter byter språk efter första svaret.
 - Rutan har en AI-ikon och växlande platshållartexter som du själv bestämmer.
-- Rutan har fast storlek. Samtalet löper inne i den, och äldre frågor och svar tonas bort i överkant. Briefen byggs i en egen kolumn i rutan (på mobil visas den när det är dags att skicka).
+- Rutan har fast storlek. Till vänster står bara den aktuella frågan med svarsalternativ. Briefen byggs i en egen kolumn till höger (på mobil visas den när det är dags att skicka).
 - Svaren strömmas: frågan börjar synas medan resten av svaret räknas fram.
 - Ett samtal är högst sex frågor. Besökaren kan när som helst välja att skicka briefen som den är.
 
@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.5** – Tidigare frågor och svar visas inte längre i rutan, briefen är kortare och ramen byter inte färg när rutan är aktiv.
 - **0.4.4** – Sök efter uppdatering hittar en ny version direkt efter att den lagts upp, utan fem minuters fördröjning.
 - **0.4.3** – Ett klick på ett svarsalternativ går vidare direkt. Där flera val kan gälla skickas de av sig själva en kort stund efter sista klicket.
 - **0.4.2** – De växlande texterna i rutan visas varannan på engelska och varannan på svenska (går att stänga av).
