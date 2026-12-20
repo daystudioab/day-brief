@@ -1,15 +1,12 @@
 {
-  "version": "0.4.7",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.7.zip",
-  "sha256": "94a353272e7be6c2e5d82febf99c09829feb911f1cbdaf020afd80f0d74312b4",
+  "version": "0.4.8",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.8.zip",
+  "sha256": "c00f1d4ea672d145306c7faeb82a7333b3adb6ef82663a862c23e8376fe7aede",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Projekttyperna i briefen visas på svenska när besökaren skriver på svenska",
-    "Agenten kan inte längre avsluta med en fråga som inte går att besvara",
-    "Flerval markeras med Välj ett eller flera",
-    "Texten Tänker och länken Skicka som den är är borta",
-    "Upp till åtta frågor per samtal"
+    "Servern avgör språket utifrån vad besökaren skriver, så engelska frågor får engelska svar",
+    "Flerval skickas med knappen Fortsätt i stället för efter en paus"
   ]
 }

@@ -6,7 +6,6 @@
 	var MAX_REPLY = 600;
 	var TOKEN_MIN_AGE = 2200; // The server rejects tokens younger than two seconds.
 	var ROTATE_MS = 3400;
-	var AUTO_SEND_MS = 1500; // After the last pick among several options.
 
 	var TEXTS = {
 		en: {
@@ -14,6 +13,7 @@
 			answer_label: 'Your answer',
 			answer_ph: 'Type your answer',
 			multi_hint: 'Choose one or more',
+			multi_go: 'Continue',
 			go: 'Send',
 			thinking: 'Thinking',
 			brief: 'Your brief so far',
@@ -44,6 +44,7 @@
 			answer_label: 'Ditt svar',
 			answer_ph: 'Skriv ditt svar',
 			multi_hint: 'Välj ett eller flera',
+			multi_go: 'Fortsätt',
 			go: 'Skicka',
 			thinking: 'Tänker',
 			brief: 'Din brief hittills',
@@ -124,7 +125,6 @@
 		var finished = false;
 		var busy = false;
 		var picked = [];
-		var autoSend = null;
 		var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 		/* ---------------------------------------------------------------- */
@@ -278,8 +278,6 @@
 		}
 
 		input.addEventListener('input', function () {
-			clearTimeout(autoSend);
-			ask.classList.remove('is-counting');
 			grow();
 			syncPlaceholder();
 			if (input.value.trim().length) {
@@ -535,8 +533,6 @@
 					if (busy) {
 						return;
 					}
-					clearTimeout(autoSend);
-					ask.classList.remove('is-counting');
 					if (!multi) {
 						input.value = label;
 						submitAnswer();
@@ -552,19 +548,24 @@
 					input.value = picked.join(', ');
 					grow();
 					syncPlaceholder();
-					/* Several picks are allowed here: a moment after the last one, it goes on by itself. */
-					if (picked.length) {
-						ask.classList.add('is-counting');
-						autoSend = setTimeout(function () {
-							ask.classList.remove('is-counting');
-							submitAnswer();
-						}, AUTO_SEND_MS);
-					}
+					/* Several picks are allowed: nothing is sent until the visitor says so. */
+					go.hidden = !picked.length;
+					hint.hidden = !!picked.length;
 				});
 				chips.appendChild(chip);
 			});
+			var hint = el('span', 'dbr__note dbr__multi', t.multi_hint);
+			var go = el('button', 'dbr__chip dbr__next', t.multi_go + ' \u2192');
+			go.type = 'button';
+			go.hidden = true;
+			go.addEventListener('click', function () {
+				if (!busy && picked.length) {
+					submitAnswer();
+				}
+			});
 			if (multi && chips.children.length) {
-				chips.appendChild(el('span', 'dbr__note dbr__multi', t.multi_hint));
+				chips.appendChild(hint);
+				chips.appendChild(go);
 			}
 			chips.hidden = !chips.children.length;
 		}
@@ -627,8 +628,6 @@
 		}
 
 		function submitAnswer() {
-			clearTimeout(autoSend);
-			ask.classList.remove('is-counting');
 			if (busy || finished) {
 				return;
 			}

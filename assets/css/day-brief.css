@@ -349,6 +349,15 @@
 	white-space: nowrap;
 }
 
+.dbr .dbr__chip.dbr__next,
+.dbr .dbr__chip.dbr__next:hover,
+.dbr .dbr__chip.dbr__next:focus {
+	margin-left: 6px;
+	border-color: var(--dbr-ink);
+	background: transparent;
+	color: var(--dbr-ink);
+}
+
 .dbr__multi {
 	align-self: center;
 	margin-left: 4px !important;

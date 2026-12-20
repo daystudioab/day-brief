@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.8** – Servern avgör språket utifrån vad besökaren skriver, så engelska frågor får engelska svar. Flerval skickas med knappen Fortsätt i stället för efter en paus.
 - **0.4.7** – Projekttyperna i briefen visas på svenska när besökaren skriver på svenska. Agenten kan inte längre avsluta med en fråga som inte går att besvara. Flerval markeras med "Välj ett eller flera". Texten "Tänker" och länken "Skicka som den är" är borta. Upp till åtta frågor per samtal.
 - **0.4.6** – Bättre svenska och kortare frågor från agenten: en fråga i taget, utan förklaringar.
 - **0.4.5** – Tidigare frågor och svar visas inte längre i rutan, briefen är kortare och ramen byter inte färg när rutan är aktiv.
