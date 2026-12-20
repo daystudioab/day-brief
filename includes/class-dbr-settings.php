@@ -64,6 +64,7 @@ class Settings {
 		$name       = Options::KEY;
 		$from_const = defined( 'DAY_BRIEF_API_KEY' ) && DAY_BRIEF_API_KEY;
 		$last_error = get_option( 'day_brief_last_error', '' );
+		$timing     = get_option( 'day_brief_last_timing', array() );
 		?>
 		<div class="wrap">
 			<h1>DAY Brief</h1>
@@ -91,7 +92,10 @@ class Settings {
 						<th scope="row"><label for="dbr-model">Modell</label></th>
 						<td>
 							<input type="text" id="dbr-model" name="<?php echo esc_attr( $name ); ?>[model]" value="<?php echo esc_attr( $o['model'] ); ?>" class="regular-text">
-							<p class="description">En liten och snabb modell räcker.</p>
+							<p class="description">En liten och snabb modell räcker, och den avgör mest hur snabbt agenten svarar.</p>
+							<?php if ( ! empty( $timing['total'] ) ) : ?>
+								<p class="description">Senaste svaret (<?php echo esc_html( $timing['at'] ); ?>, <?php echo esc_html( $timing['model'] ); ?>): <?php echo ! empty( $timing['first'] ) ? 'första orden efter <strong>' . esc_html( number_format_i18n( $timing['first'], 1 ) ) . ' s</strong>, ' : ''; ?>hela svaret efter <strong><?php echo esc_html( number_format_i18n( $timing['total'], 1 ) ); ?> s</strong>.</p>
+							<?php endif; ?>
 						</td>
 					</tr>
 					<tr>

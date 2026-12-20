@@ -116,6 +116,27 @@ class Widget extends Widget_Base {
 			);
 		}
 		$this->add_responsive_control(
+			'height',
+			array(
+				'label'      => 'Rutans höjd',
+				'type'       => Controls_Manager::SLIDER,
+				'size_units' => array( 'px', 'vh' ),
+				'range'      => array(
+					'px' => array( 'min' => 320, 'max' => 900 ),
+					'vh' => array( 'min' => 30, 'max' => 90 ),
+				),
+				'selectors'  => array( '{{WRAPPER}} .dbr' => '--dbr-height: {{SIZE}}{{UNIT}};' ),
+			)
+		);
+		$this->add_control(
+			'color_frame',
+			array(
+				'label'     => 'Rutans bakgrund',
+				'type'      => Controls_Manager::COLOR,
+				'selectors' => array( '{{WRAPPER}} .dbr' => '--dbr-bg: {{VALUE}};' ),
+			)
+		);
+		$this->add_responsive_control(
 			'max_width',
 			array(
 				'label'      => 'Maxbredd',

@@ -6,59 +6,66 @@
 <title>DAY Brief – demo</title>
 <link rel="stylesheet" href="../assets/css/day-brief.css">
 <style>
-	body { margin: 0; padding: 60px 25px 120px; background: #ECECE8; font-family: "PP Neue", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+	body { margin: 0; padding: 60px 25px 120px; min-height: 100vh; box-sizing: border-box; background: #ECECE8; font-family: "PP Neue", "Helvetica Neue", Helvetica, Arial, sans-serif; }
 	.demo-note { max-width: 1100px; margin: 0 0 80px; color: #7A7974; font-size: 15px; line-height: 1.4; }
 </style>
 </head>
 <body>
 <p class="demo-note">Demo utan server. Agentens svar är ett fast manus (svenska om du skriver med å, ä eller ö, annars engelska). Inget skickas.</p>
 		<div class="dbr" data-dbr="{&quot;rest&quot;:&quot;mock:\/\/&quot;,&quot;ai&quot;:true,&quot;lang&quot;:&quot;&quot;,&quot;ph&quot;:{&quot;en&quot;:[&quot;Describe your project&quot;,&quot;What do you need help with?&quot;,&quot;A new brand, a website, an AI agent?&quot;,&quot;Tell us where you want to be in a year&quot;],&quot;sv&quot;:[&quot;Beskriv ditt projekt&quot;,&quot;Vad beh\u00f6ver du hj\u00e4lp med?&quot;,&quot;Ett nytt varum\u00e4rke, en sajt, en AI-agent?&quot;,&quot;Ber\u00e4tta var ni vill vara om ett \u00e5r&quot;]}}">
-			<div class="dbr__log" hidden></div>
+			<div class="dbr__frame">
+				<div class="dbr__main">
+					<div class="dbr__scroll">
+						<div class="dbr__log" hidden></div>
 
-			<p class="dbr__q" hidden aria-live="polite"></p>
-			<div class="dbr__chips" hidden></div>
+						<p class="dbr__q" hidden aria-live="polite"></p>
+						<div class="dbr__chips" hidden></div>
 
-			<form class="dbr__ask" novalidate>
-				<span class="dbr__icon" aria-hidden="true">
-					<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z" fill="currentColor"/></svg>
-				</span>
-				<div class="dbr__box">
-					<textarea class="dbr__input" id="dbr-1-input" rows="1" maxlength="1500" autocomplete="off"></textarea>
-					<span class="dbr__ph" aria-hidden="true"></span>
-				</div>
-				<button type="submit" class="dbr__go">
-					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-				</button>
-			</form>
+						<form class="dbr__ask" novalidate>
+							<span class="dbr__icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z" fill="currentColor"/></svg>
+							</span>
+							<div class="dbr__box">
+								<textarea class="dbr__input" id="dbr-1-input" rows="1" maxlength="1500" autocomplete="off"></textarea>
+								<span class="dbr__ph" aria-hidden="true"></span>
+							</div>
+							<button type="submit" class="dbr__go">
+								<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+							</button>
+						</form>
 
-			<p class="dbr__status" role="status" aria-live="polite"></p>
+						<p class="dbr__status" role="status" aria-live="polite"></p>
+						<button type="button" class="dbr__text-btn dbr__skip" hidden></button>
 
-			<section class="dbr__brief" hidden>
-				<h3 class="dbr__brief-title"></h3>
-				<dl class="dbr__rows"></dl>
-			</section>
+						<form class="dbr__contact" hidden novalidate>
+							<div class="dbr__pair">
+								<div class="dbr__field">
+									<label class="dbr__label" for="dbr-1-name" data-t="name"></label>
+									<input class="dbr__line" id="dbr-1-name" name="name" type="text" maxlength="120" autocomplete="name">
+								</div>
+								<div class="dbr__field">
+									<label class="dbr__label" for="dbr-1-email" data-t="email"></label>
+									<input class="dbr__line" id="dbr-1-email" name="email" type="email" maxlength="190" autocomplete="email">
+								</div>
+							</div>
+							<div class="dbr__hp" aria-hidden="true">
+								<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+							</div>
+							<div class="dbr__row">
+								<button type="submit" class="dbr__btn dbr__send" data-t="send"></button>
+								<span class="dbr__note" data-t="reply"></span>
+							</div>
+						</form>
 
-			<form class="dbr__contact" hidden novalidate>
-				<div class="dbr__pair">
-					<div class="dbr__field">
-						<label class="dbr__label" for="dbr-1-name" data-t="name"></label>
-						<input class="dbr__line" id="dbr-1-name" name="name" type="text" maxlength="120" autocomplete="name">
+						<p class="dbr__done" hidden tabindex="-1"></p>
 					</div>
-					<div class="dbr__field">
-						<label class="dbr__label" for="dbr-1-email" data-t="email"></label>
-						<input class="dbr__line" id="dbr-1-email" name="email" type="email" maxlength="190" autocomplete="email">
-					</div>
 				</div>
-				<div class="dbr__hp" aria-hidden="true">
-					<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-				</div>
-				<div class="dbr__row">
-					<button type="submit" class="dbr__btn dbr__send" data-t="send"></button>
-					<span class="dbr__note" data-t="reply"></span>
-				</div>
-			</form>
 
-			<p class="dbr__done" hidden tabindex="-1"></p>
+				<aside class="dbr__brief" hidden>
+					<h3 class="dbr__brief-title"></h3>
+					<dl class="dbr__rows"></dl>
+				</aside>
+			</div>
 			<p class="dbr__note dbr__ai-note" data-t="ai_note"></p>
 		</div>
 		<script>
@@ -102,7 +109,30 @@
 			var lang = /[åäö]/i.test(messages[0].text) ? 'sv' : 'en';
 			var turn = messages.filter(function (m) { return m.role === 'user'; }).length;
 			var step = Object.assign({ done: false }, SCRIPT[lang][Math.min(turn, 4) - 1], { lang: lang });
-			return reply({ step: step }, 1300);
+			/* Streamed like the real server: the question word by word, then the whole step. */
+			var words = step.message.split(' ');
+			var encoder = new TextEncoder();
+			var body = new ReadableStream({
+				start: function (controller) {
+					var i = 0;
+					var send = function (name, data) {
+						controller.enqueue(encoder.encode('event: ' + name + '\ndata: ' + JSON.stringify(data) + '\n\n'));
+					};
+					setTimeout(function tick() {
+						i++;
+						if (i <= words.length) {
+							send('message', { text: words.slice(0, i).join(' ') });
+							setTimeout(tick, 45);
+						} else {
+							setTimeout(function () {
+								send('step', { step: step });
+								controller.close();
+							}, 500);
+						}
+					}, 450);
+				}
+			});
+			return Promise.resolve(new Response(body, { status: 200, headers: { 'Content-Type': 'text/event-stream' } }));
 		}
 		return reply({ ok: true }, 900);
 	};

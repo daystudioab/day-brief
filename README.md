@@ -4,9 +4,11 @@ En ruta med en AI-agent för projektförfrågningar, för WordPress och Elemento
 
 - Fungerar på svenska och engelska. Agenten följer det språk besökaren skriver på, och rutans egna texter byter språk efter första svaret.
 - Rutan har en AI-ikon och växlande platshållartexter som du själv bestämmer.
+- Rutan har fast storlek. Samtalet löper inne i den, och äldre frågor och svar tonas bort i överkant. Briefen byggs i en egen kolumn i rutan (på mobil visas den när det är dags att skicka).
+- Svaren strömmas: frågan börjar synas medan resten av svaret räknas fram.
 - Ett samtal är högst sex frågor. Besökaren kan när som helst välja att skicka briefen som den är.
 
-Byggt för studioday.se. Rutan ärver sidans typsnitt och följer sajtens storlekar (37, 29 och 21 px).
+Byggt för studioday.se. Rutan ärver sidans typsnitt.
 
 ## Installation
 
@@ -46,6 +48,10 @@ Budgeten är valfri. Exempel: `Website | Design and build of a company website |
 - Agenten nämner aldrig egna priser. Budgeten i briefen är antingen ett intervall från listan eller besökarens egna siffror. Servern kastar alla andra belopp.
 - Tjänsternas namn är de projekttyper agenten kan välja mellan.
 
+## Svarstid
+
+Inställningssidan visar hur lång tid det senaste svaret tog: tiden till de första orden och till hela svaret. Modellen avgör mest. Strömningen kräver att servern inte buffrar svaret. Gör den det fungerar allt ändå, men frågan visas först när hela svaret är klart.
+
 ## Vad som skickas vart
 
 - **Till AI:n:** bara samtalet, alltså det besökaren skriver i rutan och agentens frågor. Aldrig namn, e-post eller IP-adress.
@@ -61,7 +67,7 @@ Budgeten är valfri. Exempel: `Website | Design and build of a company website |
 
 ## Texter och stil
 
-I Elementor-widgeten ställer du in de växlande platshållartexterna på engelska och svenska (en per rad) och vilket språk rutan visar före första svaret. Under **Stil** finns typsnitt, färger och maxbredd. Övriga texter finns på båda språken i `assets/js/day-brief.js`.
+I Elementor-widgeten ställer du in de växlande platshållartexterna på engelska och svenska (en per rad) och vilket språk rutan visar före första svaret. Under **Stil** finns typsnitt, färger, rutans höjd och bakgrund samt maxbredd. Övriga texter finns på båda språken i `assets/js/day-brief.js`.
 
 Kortkoden tar ett valfritt språk: `[day_brief lang="sv"]`.
 
@@ -89,6 +95,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.0** – Fast rektangulär ruta där äldre frågor och svar tonas bort i överkant, briefen i egen kolumn, strömmande svar och tidmätning på inställningssidan.
 - **0.3.0** – Uppdateringar från GitHub, med länken Sök efter uppdatering i tilläggslistan.
 - **0.2.0** – Ombyggd till en agent: en tom ruta, följdfrågor med svarsalternativ, brief som byggs under samtalet, svenska och engelska.
 - **0.1.0** – Första versionen: formulär med ett AI-utkast i ett steg.

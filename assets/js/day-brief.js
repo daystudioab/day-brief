@@ -92,6 +92,8 @@
 		var $ = function (selector) {
 			return root.querySelector(selector);
 		};
+		var frame = $('.dbr__frame');
+		var scroller = $('.dbr__scroll');
 		var log = $('.dbr__log');
 		var question = $('.dbr__q');
 		var chips = $('.dbr__chips');
@@ -123,9 +125,46 @@
 		/* Texts and language                                               */
 		/* ---------------------------------------------------------------- */
 
-		var skipBtn = el('button', 'dbr__text-btn dbr__skip');
-		skipBtn.type = 'button';
-		briefBox.appendChild(skipBtn);
+		var skipBtn = $('.dbr__skip');
+		var narrow = window.matchMedia ? window.matchMedia('(max-width: 767px)') : { matches: false };
+
+		/* ---------------------------------------------------------------- */
+		/* The frame: keep the newest part in view, fade what leaves        */
+		/* ---------------------------------------------------------------- */
+
+		function markScrolled() {
+			scroller.classList.toggle('is-scrolled', scroller.scrollTop > 4);
+		}
+
+		function stick(instant) {
+			var top = scroller.scrollHeight - scroller.clientHeight;
+			if (top <= 0) {
+				markScrolled();
+				return;
+			}
+			if (instant || reduce || !scroller.scrollTo) {
+				scroller.scrollTop = top;
+			} else {
+				scroller.scrollTo({ top: top, behavior: 'smooth' });
+			}
+			markScrolled();
+		}
+
+		scroller.addEventListener('scroll', markScrolled, { passive: true });
+
+		/* Wide screens: the brief is a column in the frame. Narrow: it joins the conversation at the end. */
+		function placeBrief() {
+			if (narrow.matches) {
+				briefBox.classList.add('is-inline');
+				scroller.insertBefore(briefBox, contact);
+			} else {
+				briefBox.classList.remove('is-inline');
+				frame.appendChild(briefBox);
+			}
+			if (brief) {
+				renderBrief();
+			}
+		}
 
 		function applyTexts() {
 			t = TEXTS[lang];
@@ -149,6 +188,9 @@
 		function say(message, isError) {
 			status.textContent = message || '';
 			status.classList.toggle('is-error', !!isError);
+			if (message && messages.length) {
+				stick();
+			}
 		}
 
 		/* ---------------------------------------------------------------- */
@@ -158,6 +200,9 @@
 		function grow() {
 			input.style.height = 'auto';
 			input.style.height = input.scrollHeight + 'px';
+			if (messages.length) {
+				stick(true);
+			}
 		}
 
 		var phIndex = 0;
@@ -245,14 +290,22 @@
 			return tokenPromise;
 		}
 
-		/* Fetch the token as soon as the visitor shows intent, so it is old enough on submit. */
-		root.addEventListener(
-			'focusin',
-			function () {
-				getToken().catch(function () {});
-			},
-			{ once: true }
-		);
+		/* Fetch the token when the box comes into view, so it is old enough by the first message and nothing has to wait. */
+		function warmToken() {
+			getToken().catch(function () {});
+		}
+		if ('IntersectionObserver' in window) {
+			var watcher = new IntersectionObserver(function (entries) {
+				if (entries[0].isIntersecting) {
+					watcher.disconnect();
+					warmToken();
+				}
+			});
+			watcher.observe(root);
+		} else {
+			warmToken();
+		}
+		root.addEventListener('focusin', warmToken, { once: true });
 
 		function post(path, body) {
 			return getToken()
@@ -286,6 +339,107 @@
 				});
 		}
 
+		/**
+		 * Ask for the agent's next step. The server streams it: the question arrives
+		 * word by word (onText), then the whole step. Without streaming it is plain JSON.
+		 */
+		function askAgent(onText) {
+			return getToken()
+				.then(function (value) {
+					var wait = TOKEN_MIN_AGE - (Date.now() - tokenAt);
+					return new Promise(function (resolve) {
+						setTimeout(function () {
+							resolve(value);
+						}, Math.max(0, wait));
+					});
+				})
+				.then(function (value) {
+					return fetch(config.rest + 'turn', {
+						method: 'POST',
+						credentials: 'omit',
+						headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream, application/json' },
+						body: JSON.stringify({
+							messages: messages,
+							token: value,
+							website: contact.elements.website ? contact.elements.website.value : '',
+							stream: true
+						})
+					});
+				})
+				.then(function (res) {
+					var type = res.headers.get('Content-Type') || '';
+					if (type.indexOf('text/event-stream') === -1 || !res.body || !res.body.getReader) {
+						return res
+							.text()
+							.then(function (body) {
+								/* A server that buffered the stream still delivers it, all at once. */
+								if (type.indexOf('text/event-stream') !== -1) {
+									var step = null;
+									readEvents(body + '\n\n', function (name, data) {
+										if (name === 'step') {
+											step = data.step;
+										}
+									});
+									return { ok: !!step, status: res.status, data: { step: step } };
+								}
+								var data = {};
+								try {
+									data = JSON.parse(body);
+								} catch (e) {}
+								return { ok: res.ok, status: res.status, data: data };
+							});
+					}
+					var reader = res.body.getReader();
+					var decoder = new TextDecoder();
+					var buffer = '';
+					var step = null;
+					var pump = function () {
+						return reader.read().then(function (part) {
+							buffer += decoder.decode(part.value || new Uint8Array(), { stream: !part.done });
+							if (part.done) {
+								buffer += '\n\n';
+							}
+							buffer = readEvents(buffer, function (name, data) {
+								if (name === 'message') {
+									onText(data.text);
+								} else if (name === 'step') {
+									step = data.step;
+								}
+							});
+							if (part.done) {
+								return { ok: !!step, status: res.status, data: { step: step } };
+							}
+							return pump();
+						});
+					};
+					return pump();
+				});
+		}
+
+		/* Split complete server-sent events off the front of a buffer; returns what is left. */
+		function readEvents(buffer, handle) {
+			var end;
+			while ((end = buffer.indexOf('\n\n')) !== -1) {
+				var block = buffer.slice(0, end);
+				buffer = buffer.slice(end + 2);
+				var name = '';
+				var data = '';
+				block.split('\n').forEach(function (line) {
+					if (line.indexOf('event:') === 0) {
+						name = line.slice(6).trim();
+					} else if (line.indexOf('data:') === 0) {
+						data += line.slice(5).trim();
+					}
+				});
+				if (name && data) {
+					try {
+						handle(name, JSON.parse(data));
+					} catch (e) {}
+				}
+			}
+			return buffer;
+		}
+
 		/* ---------------------------------------------------------------- */
 		/* Conversation                                                     */
 		/* ---------------------------------------------------------------- */
@@ -317,6 +471,16 @@
 			item.appendChild(el('p', 'dbr__turn-a', answered));
 			log.appendChild(item);
 			log.hidden = false;
+		}
+
+		/* The question while it is still arriving: no animation restarts, the frame follows along. */
+		function streamQuestion(text) {
+			if (question.hidden) {
+				showQuestion(text);
+			} else {
+				question.textContent = text;
+			}
+			stick(true);
 		}
 
 		function showQuestion(text) {
@@ -392,26 +556,32 @@
 			add(t.timeline, brief.timeline);
 			add(t.budget, brief.budget);
 			briefTitle.textContent = finished ? t.brief_ready : t.brief;
-			briefBox.hidden = !rows.children.length;
-			skipBtn.hidden = finished || !contact.hidden;
+			var sending = finished || !contact.hidden;
+			briefBox.hidden = !rows.children.length || (narrow.matches && !sending);
+			skipBtn.hidden = sending || !messages.length;
 		}
 
 		function openContact(focus) {
 			contact.hidden = false;
 			skipBtn.hidden = true;
-			if (focus) {
-				contact.elements.name.focus();
+			if (brief) {
+				renderBrief();
 			}
+			if (focus) {
+				contact.elements.name.focus({ preventScroll: true });
+			}
+			stick();
 		}
 
 		function finish(message) {
 			finished = true;
-			showQuestion(message);
+			if (question.hidden) {
+				showQuestion(message);
+			} else {
+				question.textContent = message;
+			}
 			showChips([], false);
 			ask.hidden = true;
-			if (brief) {
-				renderBrief();
-			}
 			openContact(true);
 		}
 
@@ -450,8 +620,10 @@
 			}
 
 			showChips([], false);
+			showQuestion('');
 			setBusy(true);
-			post('turn', { messages: messages })
+			stick();
+			askAgent(streamQuestion)
 				.then(function (res) {
 					setBusy(false);
 					if (!res.ok || !res.data.step) {
@@ -468,10 +640,15 @@
 						finish(step.message);
 						return;
 					}
-					showQuestion(step.message);
+					if (question.hidden) {
+						showQuestion(step.message);
+					} else {
+						question.textContent = step.message;
+					}
 					showChips(step.suggestions, step.multi);
 					renderBrief();
-					input.focus();
+					input.focus({ preventScroll: true });
+					stick();
 				})
 				.catch(function (res) {
 					setBusy(false);
@@ -481,12 +658,15 @@
 						log.removeChild(log.lastChild);
 						log.hidden = !log.children.length;
 					}
+					showQuestion(asked);
 					input.value = text;
 					grow();
 					syncPlaceholder();
 					say(res && res.status === 429 ? t.err_limit : t.err_generic, true);
 					if (messages.length) {
 						openContact(false);
+					} else {
+						stick();
 					}
 				});
 		}
@@ -551,11 +731,16 @@
 					});
 					skipBtn.hidden = true;
 					done.hidden = false;
-					done.focus();
+					done.focus({ preventScroll: true });
+					stick();
 				})
 				.catch(fail);
 		});
 
+		if (narrow.addEventListener) {
+			narrow.addEventListener('change', placeBrief);
+		}
+		placeBrief();
 		applyTexts();
 		startRotation();
 		syncPlaceholder();

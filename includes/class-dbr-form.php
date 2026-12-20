@@ -60,52 +60,59 @@ class Form {
 		ob_start();
 		?>
 		<div class="dbr" data-dbr="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
-			<div class="dbr__log" hidden></div>
+			<div class="dbr__frame">
+				<div class="dbr__main">
+					<div class="dbr__scroll">
+						<div class="dbr__log" hidden></div>
 
-			<p class="dbr__q" hidden aria-live="polite"></p>
-			<div class="dbr__chips" hidden></div>
+						<p class="dbr__q" hidden aria-live="polite"></p>
+						<div class="dbr__chips" hidden></div>
 
-			<form class="dbr__ask" novalidate>
-				<span class="dbr__icon" aria-hidden="true">
-					<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z" fill="currentColor"/></svg>
-				</span>
-				<div class="dbr__box">
-					<textarea class="dbr__input" id="<?php echo esc_attr( $uid ); ?>-input" rows="1" maxlength="<?php echo (int) Api::MAX_FIRST; ?>" autocomplete="off"></textarea>
-					<span class="dbr__ph" aria-hidden="true"></span>
-				</div>
-				<button type="submit" class="dbr__go">
-					<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-				</button>
-			</form>
+						<form class="dbr__ask" novalidate>
+							<span class="dbr__icon" aria-hidden="true">
+								<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z" fill="currentColor"/></svg>
+							</span>
+							<div class="dbr__box">
+								<textarea class="dbr__input" id="<?php echo esc_attr( $uid ); ?>-input" rows="1" maxlength="<?php echo (int) Api::MAX_FIRST; ?>" autocomplete="off"></textarea>
+								<span class="dbr__ph" aria-hidden="true"></span>
+							</div>
+							<button type="submit" class="dbr__go">
+								<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+							</button>
+						</form>
 
-			<p class="dbr__status" role="status" aria-live="polite"></p>
+						<p class="dbr__status" role="status" aria-live="polite"></p>
+						<button type="button" class="dbr__text-btn dbr__skip" hidden></button>
 
-			<section class="dbr__brief" hidden>
-				<h3 class="dbr__brief-title"></h3>
-				<dl class="dbr__rows"></dl>
-			</section>
+						<form class="dbr__contact" hidden novalidate>
+							<div class="dbr__pair">
+								<div class="dbr__field">
+									<label class="dbr__label" for="<?php echo esc_attr( $uid ); ?>-name" data-t="name"></label>
+									<input class="dbr__line" id="<?php echo esc_attr( $uid ); ?>-name" name="name" type="text" maxlength="120" autocomplete="name">
+								</div>
+								<div class="dbr__field">
+									<label class="dbr__label" for="<?php echo esc_attr( $uid ); ?>-email" data-t="email"></label>
+									<input class="dbr__line" id="<?php echo esc_attr( $uid ); ?>-email" name="email" type="email" maxlength="190" autocomplete="email">
+								</div>
+							</div>
+							<div class="dbr__hp" aria-hidden="true">
+								<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+							</div>
+							<div class="dbr__row">
+								<button type="submit" class="dbr__btn dbr__send" data-t="send"></button>
+								<span class="dbr__note" data-t="reply"></span>
+							</div>
+						</form>
 
-			<form class="dbr__contact" hidden novalidate>
-				<div class="dbr__pair">
-					<div class="dbr__field">
-						<label class="dbr__label" for="<?php echo esc_attr( $uid ); ?>-name" data-t="name"></label>
-						<input class="dbr__line" id="<?php echo esc_attr( $uid ); ?>-name" name="name" type="text" maxlength="120" autocomplete="name">
+						<p class="dbr__done" hidden tabindex="-1"></p>
 					</div>
-					<div class="dbr__field">
-						<label class="dbr__label" for="<?php echo esc_attr( $uid ); ?>-email" data-t="email"></label>
-						<input class="dbr__line" id="<?php echo esc_attr( $uid ); ?>-email" name="email" type="email" maxlength="190" autocomplete="email">
-					</div>
 				</div>
-				<div class="dbr__hp" aria-hidden="true">
-					<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
-				</div>
-				<div class="dbr__row">
-					<button type="submit" class="dbr__btn dbr__send" data-t="send"></button>
-					<span class="dbr__note" data-t="reply"></span>
-				</div>
-			</form>
 
-			<p class="dbr__done" hidden tabindex="-1"></p>
+				<aside class="dbr__brief" hidden>
+					<h3 class="dbr__brief-title"></h3>
+					<dl class="dbr__rows"></dl>
+				</aside>
+			</div>
 			<p class="dbr__note dbr__ai-note" data-t="ai_note"></p>
 		</div>
 		<?php

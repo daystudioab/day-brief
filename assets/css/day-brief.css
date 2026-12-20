@@ -1,16 +1,19 @@
-/* DAY Brief. Inherits the page's font; sizes follow the studio site (37 / 29 / 21 px). */
+/* DAY Brief. A frame of fixed size: the conversation runs inside it and older turns fade out at the top. */
 
 .dbr {
 	--dbr-ink: #3E3D39;
 	--dbr-muted: #7A7974;
 	--dbr-line: #D4D3CD;
-	--dbr-mid: 18px;
+	--dbr-bg: transparent;
+	--dbr-height: 520px;
+	--dbr-pad: 26px;
+	--dbr-mid: 17px;
 	--dbr-small: 15px;
 
 	max-width: 1100px;
 	color: var(--dbr-ink);
 	font-family: inherit;
-	font-size: 37px;
+	font-size: 29px;
 	font-weight: 410;
 	line-height: 1.2;
 	letter-spacing: -0.3px;
@@ -35,12 +38,62 @@
 	padding: 0;
 }
 
+/* The frame never changes size. */
+.dbr__frame {
+	display: flex;
+	height: var(--dbr-height);
+	border: 1px solid var(--dbr-line);
+	background: var(--dbr-bg);
+	overflow: hidden;
+	transition: border-color 0.2s ease;
+}
+
+.dbr__frame:focus-within {
+	border-color: var(--dbr-ink);
+}
+
+.dbr__main {
+	display: flex;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.dbr__scroll {
+	display: flex;
+	flex: 1 1 auto;
+	flex-direction: column;
+	min-width: 0;
+	padding: var(--dbr-pad) var(--dbr-pad) 0;
+	overflow-x: hidden;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: none;
+}
+
+.dbr__scroll::-webkit-scrollbar {
+	display: none;
+}
+
+/* Once the conversation is taller than the frame, what leaves at the top fades out. */
+.dbr__scroll.is-scrolled {
+	-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 96px);
+	mask-image: linear-gradient(to bottom, transparent 0, #000 96px);
+}
+
+/* The last element keeps a little air under it when the view is scrolled to the end. */
+.dbr__scroll::after {
+	content: "";
+	flex: none;
+	height: var(--dbr-pad);
+}
+
 /* Earlier turns: small and quiet, so the current question stays in focus. */
 .dbr__log {
 	display: flex;
+	flex: none;
 	flex-direction: column;
-	gap: 0.9em;
-	margin-bottom: 1.6em;
+	gap: 0.85em;
+	margin-bottom: 1.5em;
 	font-size: var(--dbr-mid);
 	font-weight: 400;
 	line-height: 1.4;
@@ -53,16 +106,13 @@
 
 /* The agent's current question. */
 .dbr__q {
-	max-width: 22em;
-	margin-bottom: 0.5em !important;
-}
-
-.dbr__q:focus {
-	outline: none;
+	flex: none;
+	max-width: 24em;
+	margin-bottom: 0.55em !important;
 }
 
 .dbr__q.is-in {
-	animation: dbr-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+	animation: dbr-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes dbr-in {
@@ -73,9 +123,11 @@
 /* Answer options. */
 .dbr__chips {
 	display: flex;
+	flex: none;
 	flex-wrap: wrap;
 	gap: 8px;
-	margin-bottom: 0.7em;
+	margin-bottom: 0.8em;
+	animation: dbr-in 0.3s ease both;
 }
 
 .dbr .dbr__chip {
@@ -116,19 +168,13 @@
 	cursor: default;
 }
 
-/* The box. */
+/* The input row. */
 .dbr__ask {
 	display: flex;
+	flex: none;
 	align-items: flex-start;
 	gap: 0.4em;
 	margin: 0;
-	padding-bottom: 0.3em;
-	border-bottom: 1px solid var(--dbr-line);
-	transition: border-color 0.15s ease;
-}
-
-.dbr__ask:focus-within {
-	border-bottom-color: var(--dbr-ink);
 }
 
 .dbr__icon,
@@ -143,8 +189,8 @@
 
 .dbr__icon svg,
 .dbr__go svg {
-	width: 0.72em;
-	height: 0.72em;
+	width: 0.74em;
+	height: 0.74em;
 }
 
 .dbr__icon {
@@ -223,12 +269,12 @@
 .dbr .dbr__go {
 	margin: 0;
 	padding: 0;
-	font: inherit;
 	border: 0;
 	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
 	color: var(--dbr-ink);
+	font: inherit;
 	cursor: pointer;
 	opacity: 0.25;
 	transition: opacity 0.15s ease;
@@ -263,8 +309,12 @@
 }
 
 .dbr__status {
-	min-height: 1.4em;
-	margin-top: 0.7em !important;
+	flex: none;
+	margin-top: 0.8em !important;
+}
+
+.dbr__status:empty {
+	display: none;
 }
 
 .dbr__status.is-error {
@@ -284,53 +334,23 @@
 }
 
 .dbr__ai-note {
-	margin-top: 1.4em !important;
-}
-
-/* The brief. */
-.dbr__brief {
-	margin-top: 1.2em;
-	padding-top: 1em;
-	border-top: 1px solid var(--dbr-line);
-	font-size: var(--dbr-mid);
-	font-weight: 400;
-	line-height: 1.4;
-	letter-spacing: 0;
-}
-
-.dbr .dbr__brief-title {
-	margin-bottom: 0.9em;
-	color: var(--dbr-muted);
-	font: inherit;
-	letter-spacing: inherit;
-}
-
-.dbr__rows {
-	display: grid;
-	grid-template-columns: minmax(6em, 9em) minmax(0, 1fr);
-	gap: 0.55em 1.5em;
-	max-width: 46em;
-}
-
-.dbr__dt {
-	color: var(--dbr-muted);
-	font-weight: inherit;
-}
-
-.dbr__list {
-	list-style: none;
+	margin-top: 10px !important;
 }
 
 .dbr .dbr__text-btn {
+	flex: none;
+	align-self: flex-start;
 	margin: 1.1em 0 0;
 	padding: 0;
 	border: 0;
 	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
-	color: var(--dbr-ink);
+	color: var(--dbr-muted);
 	font: inherit;
-	letter-spacing: inherit;
+	font-size: var(--dbr-small);
+	font-weight: 400;
+	letter-spacing: 0;
 	text-transform: none;
 	text-decoration: underline;
 	text-decoration-thickness: 1px;
@@ -344,24 +364,74 @@
 	color: var(--dbr-ink);
 }
 
+/* The brief: its own column inside the frame. */
+.dbr__brief {
+	flex: 0 0 34%;
+	max-width: 360px;
+	padding: var(--dbr-pad);
+	border-left: 1px solid var(--dbr-line);
+	overflow-y: auto;
+	scrollbar-width: none;
+	font-size: var(--dbr-mid);
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: 0;
+	animation: dbr-in 0.4s ease both;
+}
+
+.dbr__brief::-webkit-scrollbar {
+	display: none;
+}
+
+.dbr .dbr__brief-title {
+	margin-bottom: 1em;
+	color: var(--dbr-muted);
+	font: inherit;
+	letter-spacing: inherit;
+}
+
+.dbr__dt {
+	color: var(--dbr-muted);
+	font-weight: inherit;
+}
+
+.dbr__dd {
+	margin-bottom: 0.8em !important;
+}
+
+.dbr__list {
+	list-style: none;
+}
+
+/* On narrow screens the brief sits in the conversation, once it is time to send. */
+.dbr__brief.is-inline {
+	flex: none;
+	max-width: none;
+	margin-top: 1.2em;
+	padding: 1em 0 0;
+	border-top: 1px solid var(--dbr-line);
+	border-left: 0;
+	overflow: visible;
+}
+
 /* Name and email. */
 .dbr__contact {
 	display: flex;
+	flex: none;
 	flex-direction: column;
-	gap: 1em;
-	margin: 1.3em 0 0;
+	gap: 0.8em;
+	margin: 0.9em 0 0;
 }
 
 .dbr__pair {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
-	gap: 1em 1.4em;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+	gap: 0.7em 1.2em;
 }
 
 .dbr__field {
 	display: flex;
 	flex-direction: column;
-	gap: 0.15em;
 	min-width: 0;
 }
 
@@ -369,15 +439,17 @@
 	display: block;
 	margin: 0;
 	color: var(--dbr-muted);
-	font: inherit;
-	letter-spacing: inherit;
+	font-size: var(--dbr-small);
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: 0;
 }
 
 .dbr .dbr__line {
 	display: block;
 	width: 100%;
 	margin: 0;
-	padding: 0.1em 0 0.25em;
+	padding: 0.05em 0 0.2em;
 	border: 0;
 	border-bottom: 1px solid var(--dbr-line);
 	border-radius: 0;
@@ -410,13 +482,14 @@
 
 .dbr .dbr__btn {
 	margin: 0;
-	padding: 0.28em 0.75em 0.34em;
+	padding: 0.3em 0.8em 0.36em;
 	border: 1px solid var(--dbr-ink);
 	border-radius: 999px;
 	background: transparent;
 	box-shadow: none;
 	color: var(--dbr-ink);
 	font: inherit;
+	font-size: 0.8em;
 	letter-spacing: inherit;
 	line-height: 1.1;
 	text-transform: none;
@@ -447,6 +520,10 @@
 	animation: dbr-dots 1.2s steps(4, end) infinite;
 }
 
+.dbr__done {
+	flex: none;
+}
+
 .dbr__done:focus {
 	outline: none;
 }
@@ -462,8 +539,10 @@
 
 @media (max-width: 1024px) {
 	.dbr {
-		font-size: 29px;
-		--dbr-mid: 17px;
+		font-size: 25px;
+		--dbr-height: 500px;
+		--dbr-pad: 22px;
+		--dbr-mid: 16px;
 	}
 }
 
@@ -471,22 +550,21 @@
 	.dbr {
 		font-size: 21px;
 		letter-spacing: -0.2px;
-		--dbr-mid: 16px;
+		--dbr-height: 460px;
+		--dbr-pad: 18px;
 		--dbr-small: 14px;
 	}
 
-	.dbr__rows {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.1em;
-	}
-
-	.dbr__dd {
-		margin-bottom: 0.7em !important;
+	.dbr__scroll.is-scrolled {
+		-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
+		mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.dbr__q.is-in,
+	.dbr__chips,
+	.dbr__brief,
 	.dbr.is-thinking .dbr__icon svg {
 		animation: none;
 	}
@@ -498,7 +576,7 @@
 	}
 
 	.dbr__ph,
-	.dbr__ask,
+	.dbr__frame,
 	.dbr .dbr__chip,
 	.dbr .dbr__btn,
 	.dbr .dbr__go,
