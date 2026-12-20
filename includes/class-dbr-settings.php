@@ -51,8 +51,8 @@ class Settings {
 		$out['notify_email'] = isset( $input['notify_email'] ) ? sanitize_email( $input['notify_email'] ) : $old['notify_email'];
 		$out['studio']       = isset( $input['studio'] ) ? sanitize_text_field( $input['studio'] ) : $old['studio'];
 		$out['services']     = isset( $input['services'] ) ? sanitize_textarea_field( $input['services'] ) : $old['services'];
-		$out['per_hour']     = isset( $input['per_hour'] ) ? max( 1, min( 60, absint( $input['per_hour'] ) ) ) : $old['per_hour'];
-		$out['per_day']      = isset( $input['per_day'] ) ? max( 1, min( 5000, absint( $input['per_day'] ) ) ) : $old['per_day'];
+		$out['per_hour']     = isset( $input['per_hour'] ) ? max( 1, min( 500, absint( $input['per_hour'] ) ) ) : $old['per_hour'];
+		$out['per_day']      = isset( $input['per_day'] ) ? max( 1, min( 20000, absint( $input['per_day'] ) ) ) : $old['per_day'];
 		return $out;
 	}
 
@@ -82,7 +82,7 @@ class Settings {
 								<?php if ( $o['api_key'] ) : ?>
 									<label style="margin-left:12px"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[api_key_clear]" value="1"> Ta bort nyckeln</label>
 								<?php endif; ?>
-								<p class="description">Utan nyckel fungerar formuläret som ett vanligt formulär, utan AI-knappen. Säkrast är att lägga nyckeln i wp-config.php: <code>define( 'DAY_BRIEF_API_KEY', '…' );</code></p>
+								<p class="description">Utan nyckel fungerar rutan som ett vanligt formulär, utan följdfrågor. Säkrast är att lägga nyckeln i wp-config.php: <code>define( 'DAY_BRIEF_API_KEY', '…' );</code></p>
 							<?php endif; ?>
 							<p class="description">Status: <strong><?php echo Options::ai_enabled() ? 'AI-hjälpen är på' : 'AI-hjälpen är av'; ?></strong><?php echo $last_error ? ' · Senaste fel: ' . esc_html( $last_error ) : ''; ?></p>
 						</td>
@@ -107,15 +107,15 @@ class Settings {
 						<td>
 							<textarea id="dbr-services" name="<?php echo esc_attr( $name ); ?>[services]" rows="8" class="large-text code"><?php echo esc_textarea( $o['services'] ); ?></textarea>
 							<p class="description">En tjänst per rad: <code>Namn | vad den omfattar | budgetintervall</code>. Budgeten är valfri, till exempel <code>Website | Design and build | €8,000–20,000</code>.</p>
-							<p class="description">AI:n får bara välja bland de intervall som står här och hittar aldrig på egna belopp. Står inget intervall någonstans visas inget budgetfält i formuläret.</p>
+							<p class="description">Står det intervall här föreslår agenten dem som svarsalternativ. Annars frågar den öppet efter budget. Agenten hittar aldrig på egna belopp: budgeten i briefen är antingen ett intervall härifrån eller besökarens egna siffror.</p>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row">Gränser</th>
 						<td>
-							<label>Utkast per besökare och timme <input type="number" min="1" max="60" name="<?php echo esc_attr( $name ); ?>[per_hour]" value="<?php echo esc_attr( $o['per_hour'] ); ?>" class="small-text"></label><br>
-							<label>Utkast totalt per dygn <input type="number" min="1" max="5000" name="<?php echo esc_attr( $name ); ?>[per_day]" value="<?php echo esc_attr( $o['per_day'] ); ?>" class="small-text"></label>
-							<p class="description">Dygnsgränsen sätter ett tak för kostnaden.</p>
+							<label>AI-svar per besökare och timme <input type="number" min="1" max="500" name="<?php echo esc_attr( $name ); ?>[per_hour]" value="<?php echo esc_attr( $o['per_hour'] ); ?>" class="small-text"></label><br>
+							<label>AI-svar totalt per dygn <input type="number" min="1" max="20000" name="<?php echo esc_attr( $name ); ?>[per_day]" value="<?php echo esc_attr( $o['per_day'] ); ?>" class="small-text"></label>
+							<p class="description">Ett samtal är högst sex AI-svar. Dygnsgränsen sätter ett tak för kostnaden.</p>
 						</td>
 					</tr>
 				</table>

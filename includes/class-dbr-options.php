@@ -32,8 +32,8 @@ class Options {
 					'AI | Creative workflows, brand-trained agents, design automation, SEO and AI search |',
 				)
 			),
-			'per_hour'     => 6,
-			'per_day'      => 150,
+			'per_hour'     => 40,
+			'per_day'      => 600,
 		);
 	}
 

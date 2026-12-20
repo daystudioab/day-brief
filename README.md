@@ -1,8 +1,12 @@
 # DAY Brief
 
-Ett projektformulär med AI-hjälp för WordPress och Elementor. Besökaren skriver fritt vad hen behöver och trycker på **Shape my brief**. AI:n gör ett första utkast till brief: projekttyp, mål, omfattning, tidsram, budgetintervall och ett par frågor att fundera på. Allt går att redigera innan det skickas. Det är ingen chatt: AI:n svarar en gång per tryck.
+En ruta med en AI-agent för projektförfrågningar, för WordPress och Elementor. Besökaren beskriver sitt projekt i en tom ruta. Agenten ställer korta följdfrågor en i taget, föreslår funktioner som klickbara val, frågar om deadline och budget och bygger under tiden en brief. När briefen är klar lämnar besökaren namn och e-post, och du får brief och samtal i ett mejl.
 
-Byggt för studioday.se. Formuläret ärver sidans typsnitt och följer sajtens storlekar (37, 29 och 21 px).
+- Fungerar på svenska och engelska. Agenten följer det språk besökaren skriver på, och rutans egna texter byter språk efter första svaret.
+- Rutan har en AI-ikon och växlande platshållartexter som du själv bestämmer.
+- Ett samtal är högst sex frågor. Besökaren kan när som helst välja att skicka briefen som den är.
+
+Byggt för studioday.se. Rutan ärver sidans typsnitt och följer sajtens storlekar (37, 29 och 21 px).
 
 ## Installation
 
@@ -18,7 +22,7 @@ AI-hjälpen använder Anthropics API. Skapa en nyckel i Anthropic Console och l�
 - **Säkrast:** i `wp-config.php`: `define( 'DAY_BRIEF_API_KEY', 'sk-ant-…' );`
 - **Enklast:** i fältet under **DAY Brief → Inställningar**. Fältet visar aldrig en sparad nyckel.
 
-Utan nyckel fungerar formuläret som ett vanligt formulär, och AI-knappen visas inte.
+Utan nyckel fungerar rutan som ett vanligt formulär: besökaren skriver, lämnar namn och e-post och skickar.
 
 ## Tjänster och budget
 
@@ -30,39 +34,41 @@ Namn | vad den omfattar | budgetintervall
 
 Budgeten är valfri. Exempel: `Website | Design and build of a company website | €8,000–20,000`.
 
-- AI:n får bara välja bland de intervall som står här. Den hittar aldrig på egna belopp, och servern kastar allt som inte matchar listan.
-- Står inget intervall på någon rad visas inget budgetfält i formuläret.
-- Tjänsternas namn blir de klickbara valen under **Project**.
+- Står det intervall här föreslår agenten dem som svarsalternativ när den frågar om budget. Annars frågar den öppet.
+- Agenten nämner aldrig egna priser. Budgeten i briefen är antingen ett intervall från listan eller besökarens egna siffror. Servern kastar alla andra belopp.
+- Tjänsternas namn är de projekttyper agenten kan välja mellan.
 
 ## Vad som skickas vart
 
-- **Till AI:n:** bara texten i den stora rutan. Aldrig namn, e-post eller IP-adress.
-- **Till dig:** ett mejl med besökarens egna ord och den redigerade briefen, med besökaren som svarsadress. Samma text sparas som en privat post under **DAY Brief → Förfrågningar**.
+- **Till AI:n:** bara samtalet, alltså det besökaren skriver i rutan och agentens frågor. Aldrig namn, e-post eller IP-adress.
+- **Till dig:** ett mejl med briefen och hela samtalet, med besökaren som svarsadress. Samma text sparas som en privat post under **DAY Brief → Förfrågningar**.
 
 ## Skydd mot missbruk
 
-- Texten får vara högst 1 500 tecken.
-- Gräns per besökare och timme (standard 6 utkast) och totalt per dygn (standard 150). Dygnsgränsen sätter ett tak för kostnaden.
+- Första meddelandet får vara högst 1 500 tecken och varje svar högst 600. Ett samtal är högst sex AI-svar.
+- Gräns per besökare och timme (standard 40 AI-svar) och totalt per dygn (standard 600). Dygnsgränsen sätter ett tak för kostnaden.
 - Ett dolt fält och en tidsstämpel stoppar enkla robotar.
 - Texten från besökaren behandlas som data. Instruktioner i den följs inte.
-- Svarar inte AI-tjänsten kan besökaren ändå skicka sina anteckningar. Senaste felet från API:t visas på inställningssidan.
+- Svarar inte AI-tjänsten kan besökaren försöka igen eller skicka det som redan finns. Senaste felet från API:t visas på inställningssidan.
 
 ## Texter och stil
 
-Alla texter som besökaren ser går att ändra i Elementor-widgeten under **Texter**. Under **Stil** finns typsnitt, färger och maxbredd.
+I Elementor-widgeten ställer du in de växlande platshållartexterna på engelska och svenska (en per rad) och vilket språk rutan visar före första svaret. Under **Stil** finns typsnitt, färger och maxbredd. Övriga texter finns på båda språken i `assets/js/day-brief.js`.
+
+Kortkoden tar ett valfritt språk: `[day_brief lang="sv"]`.
 
 ## Filer
 
 ```
 day-brief.php                     Pluginets huvudfil
 includes/class-dbr-options.php    Inställningar och standardvärden
-includes/class-dbr-form.php       Formulärets HTML
-includes/class-dbr-api.php        REST: token, shape (AI) och send
+includes/class-dbr-form.php       Rutans HTML
+includes/class-dbr-api.php        REST: token, turn (agenten) och send
 includes/class-dbr-settings.php   Inställningssidan
 includes/class-dbr-widget.php     Elementor-widgeten
-assets/js/day-brief.js            Formulärets logik (inga beroenden)
+assets/js/day-brief.js            Samtalet och texterna (inga beroenden)
 assets/css/day-brief.css
-demo/index.html                   Fristående demo med ett fast AI-svar
+demo/index.html                   Fristående demo med ett fast manus
 ```
 
 Demon kör du lokalt med till exempel `python3 -m http.server` i repots rot. Öppna sedan `http://localhost:8000/demo/`.
@@ -73,4 +79,5 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
-- **0.1.0** – Första versionen.
+- **0.2.0** – Ombyggd till en agent: en tom ruta, följdfrågor med svarsalternativ, brief som byggs under samtalet, svenska och engelska.
+- **0.1.0** – Första versionen: formulär med ett AI-utkast i ett steg.

@@ -26,7 +26,7 @@ class Widget extends Widget_Base {
 	}
 
 	public function get_icon() {
-		return 'eicon-form-horizontal';
+		return 'eicon-ai';
 	}
 
 	public function get_categories() {
@@ -34,7 +34,7 @@ class Widget extends Widget_Base {
 	}
 
 	public function get_keywords() {
-		return array( 'formulär', 'form', 'brief', 'kontakt', 'contact', 'ai', 'day' );
+		return array( 'formulär', 'form', 'brief', 'kontakt', 'contact', 'ai', 'agent', 'day' );
 	}
 
 	public function get_script_depends() {
@@ -45,35 +45,44 @@ class Widget extends Widget_Base {
 		return array( 'day-brief' );
 	}
 
-	private function labels() {
-		return array(
-			'label'       => 'Rubrik över rutan',
-			'placeholder' => 'Platshållare i rutan',
-			'shape'       => 'AI-knappen',
-			'reshape'     => 'AI-knappen, andra gången',
-			'hint'        => 'Text bredvid AI-knappen',
-			'brief_note'  => 'Text under utkastet',
-			'send'        => 'Skicka-knappen',
-			'reply'       => 'Text bredvid Skicka',
-			'done'        => 'Tack-text',
-		);
-	}
-
 	protected function register_controls() {
-		$defaults = Form::default_texts();
+		$defaults = Form::default_placeholders();
 
-		$this->start_controls_section( 'section_texts', array( 'label' => 'Texter' ) );
-		foreach ( $this->labels() as $key => $label ) {
-			$this->add_control(
-				'text_' . $key,
-				array(
-					'label'       => $label,
-					'type'        => Controls_Manager::TEXT,
-					'default'     => $defaults[ $key ],
-					'label_block' => true,
-				)
-			);
-		}
+		$this->start_controls_section( 'section_content', array( 'label' => 'Rutan' ) );
+		$this->add_control(
+			'lang',
+			array(
+				'label'       => 'Språk före första svaret',
+				'type'        => Controls_Manager::SELECT,
+				'default'     => '',
+				'options'     => array(
+					''   => 'Följ sidans språk',
+					'en' => 'Engelska',
+					'sv' => 'Svenska',
+				),
+				'description' => 'Efter första meddelandet följer agenten besökarens språk.',
+			)
+		);
+		$this->add_control(
+			'placeholders_en',
+			array(
+				'label'       => 'Växlande texter (engelska)',
+				'type'        => Controls_Manager::TEXTAREA,
+				'rows'        => 5,
+				'default'     => $defaults['en'],
+				'description' => 'En text per rad.',
+			)
+		);
+		$this->add_control(
+			'placeholders_sv',
+			array(
+				'label'       => 'Växlande texter (svenska)',
+				'type'        => Controls_Manager::TEXTAREA,
+				'rows'        => 5,
+				'default'     => $defaults['sv'],
+				'description' => 'En text per rad.',
+			)
+		);
 		$this->end_controls_section();
 
 		$this->start_controls_section(
@@ -87,16 +96,8 @@ class Widget extends Widget_Base {
 			Group_Control_Typography::get_type(),
 			array(
 				'name'     => 'typography',
-				'label'    => 'Typsnitt (fält och knappar)',
+				'label'    => 'Typsnitt',
 				'selector' => '{{WRAPPER}} .dbr',
-			)
-		);
-		$this->add_group_control(
-			Group_Control_Typography::get_type(),
-			array(
-				'name'     => 'note_typography',
-				'label'    => 'Typsnitt (små texter)',
-				'selector' => '{{WRAPPER}} .dbr__note, {{WRAPPER}} .dbr__status',
 			)
 		);
 		$colors = array(
@@ -129,12 +130,12 @@ class Widget extends Widget_Base {
 
 	protected function render() {
 		$settings = $this->get_settings_for_display();
-		$texts    = array();
-		foreach ( array_keys( $this->labels() ) as $key ) {
-			if ( isset( $settings[ 'text_' . $key ] ) ) {
-				$texts[ $key ] = (string) $settings[ 'text_' . $key ];
-			}
-		}
-		echo Form::render( $texts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Form::render().
+		echo Form::render( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Form::render().
+			array(
+				'lang'            => isset( $settings['lang'] ) ? $settings['lang'] : '',
+				'placeholders_en' => isset( $settings['placeholders_en'] ) ? $settings['placeholders_en'] : '',
+				'placeholders_sv' => isset( $settings['placeholders_sv'] ) ? $settings['placeholders_sv'] : '',
+			)
+		);
 	}
 }

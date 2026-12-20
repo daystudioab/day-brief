@@ -4,8 +4,8 @@
 	--dbr-ink: #3E3D39;
 	--dbr-muted: #7A7974;
 	--dbr-line: #D4D3CD;
+	--dbr-mid: 18px;
 	--dbr-small: 15px;
-	--dbr-gap: 1.1em;
 
 	max-width: 1100px;
 	color: var(--dbr-ink);
@@ -22,11 +22,340 @@
 	box-sizing: border-box;
 }
 
-.dbr__form {
+.dbr [hidden] {
+	display: none !important;
+}
+
+.dbr p,
+.dbr h3,
+.dbr dl,
+.dbr dd,
+.dbr ul {
+	margin: 0;
+	padding: 0;
+}
+
+/* Earlier turns: small and quiet, so the current question stays in focus. */
+.dbr__log {
 	display: flex;
 	flex-direction: column;
-	gap: var(--dbr-gap);
+	gap: 0.9em;
+	margin-bottom: 1.6em;
+	font-size: var(--dbr-mid);
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: 0;
+}
+
+.dbr__turn-q {
+	color: var(--dbr-muted);
+}
+
+/* The agent's current question. */
+.dbr__q {
+	max-width: 22em;
+	margin-bottom: 0.5em !important;
+}
+
+.dbr__q:focus {
+	outline: none;
+}
+
+.dbr__q.is-in {
+	animation: dbr-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes dbr-in {
+	from { opacity: 0; transform: translateY(8px); }
+	to { opacity: 1; transform: none; }
+}
+
+/* Answer options. */
+.dbr__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-bottom: 0.7em;
+}
+
+.dbr .dbr__chip {
 	margin: 0;
+	padding: 0.45em 0.95em 0.5em;
+	border: 1px solid var(--dbr-line);
+	border-radius: 999px;
+	background: transparent;
+	box-shadow: none;
+	color: var(--dbr-ink);
+	font: inherit;
+	font-size: var(--dbr-mid);
+	font-weight: 400;
+	line-height: 1.2;
+	letter-spacing: 0;
+	text-transform: none;
+	cursor: pointer;
+	transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.dbr .dbr__chip:hover,
+.dbr .dbr__chip:focus {
+	border-color: var(--dbr-ink);
+	background: transparent;
+	color: var(--dbr-ink);
+}
+
+.dbr .dbr__chip[aria-pressed="true"],
+.dbr .dbr__chip[aria-pressed="true"]:hover,
+.dbr .dbr__chip[aria-pressed="true"]:focus {
+	border-color: var(--dbr-ink);
+	background: var(--dbr-ink);
+	color: #fff;
+}
+
+.dbr .dbr__chip[disabled] {
+	opacity: 0.4;
+	cursor: default;
+}
+
+/* The box. */
+.dbr__ask {
+	display: flex;
+	align-items: flex-start;
+	gap: 0.4em;
+	margin: 0;
+	padding-bottom: 0.3em;
+	border-bottom: 1px solid var(--dbr-line);
+	transition: border-color 0.15s ease;
+}
+
+.dbr__ask:focus-within {
+	border-bottom-color: var(--dbr-ink);
+}
+
+.dbr__icon,
+.dbr .dbr__go {
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 0.9em;
+	height: 1.25em;
+}
+
+.dbr__icon svg,
+.dbr__go svg {
+	width: 0.72em;
+	height: 0.72em;
+}
+
+.dbr__icon {
+	color: var(--dbr-ink);
+}
+
+.dbr.is-thinking .dbr__icon svg {
+	animation: dbr-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes dbr-pulse {
+	0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+	50% { transform: scale(0.72) rotate(45deg); opacity: 0.45; }
+}
+
+.dbr__box {
+	position: relative;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Doubled selectors, so that theme styles for inputs and buttons do not win. */
+.dbr .dbr__input {
+	display: block;
+	width: 100%;
+	min-height: 1.25em;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--dbr-ink);
+	font: inherit;
+	letter-spacing: inherit;
+	line-height: 1.25;
+	resize: none;
+	overflow: hidden;
+	outline: none;
+}
+
+.dbr .dbr__input:focus {
+	border: 0;
+	outline: none;
+	box-shadow: none;
+}
+
+.dbr .dbr__input:disabled {
+	opacity: 0.4;
+}
+
+.dbr__ph {
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	overflow: hidden;
+	color: var(--dbr-muted);
+	line-height: 1.25;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	opacity: 0.6;
+	pointer-events: none;
+	transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.dbr__ph.is-out {
+	opacity: 0;
+	transform: translateY(-0.2em);
+}
+
+.dbr__ph.is-hidden {
+	display: none;
+}
+
+.dbr .dbr__go {
+	margin: 0;
+	padding: 0;
+	font: inherit;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--dbr-ink);
+	cursor: pointer;
+	opacity: 0.25;
+	transition: opacity 0.15s ease;
+}
+
+.dbr .dbr__go:hover,
+.dbr .dbr__go:focus {
+	background: transparent;
+	color: var(--dbr-ink);
+}
+
+.dbr__ask.has-text .dbr__go {
+	opacity: 1;
+}
+
+.dbr .dbr__go:focus-visible,
+.dbr .dbr__chip:focus-visible,
+.dbr .dbr__btn:focus-visible,
+.dbr .dbr__text-btn:focus-visible {
+	outline: 2px solid var(--dbr-ink);
+	outline-offset: 4px;
+}
+
+/* Small texts. */
+.dbr__note,
+.dbr__status {
+	color: var(--dbr-muted);
+	font-size: var(--dbr-small);
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: 0;
+}
+
+.dbr__status {
+	min-height: 1.4em;
+	margin-top: 0.7em !important;
+}
+
+.dbr__status.is-error {
+	color: #B4442F;
+}
+
+.dbr__status.is-thinking::after {
+	content: "";
+	animation: dbr-dots 1.2s steps(4, end) infinite;
+}
+
+@keyframes dbr-dots {
+	0% { content: ""; }
+	25% { content: "."; }
+	50% { content: ".."; }
+	75%, 100% { content: "..."; }
+}
+
+.dbr__ai-note {
+	margin-top: 1.4em !important;
+}
+
+/* The brief. */
+.dbr__brief {
+	margin-top: 1.2em;
+	padding-top: 1em;
+	border-top: 1px solid var(--dbr-line);
+	font-size: var(--dbr-mid);
+	font-weight: 400;
+	line-height: 1.4;
+	letter-spacing: 0;
+}
+
+.dbr .dbr__brief-title {
+	margin-bottom: 0.9em;
+	color: var(--dbr-muted);
+	font: inherit;
+	letter-spacing: inherit;
+}
+
+.dbr__rows {
+	display: grid;
+	grid-template-columns: minmax(6em, 9em) minmax(0, 1fr);
+	gap: 0.55em 1.5em;
+	max-width: 46em;
+}
+
+.dbr__dt {
+	color: var(--dbr-muted);
+	font-weight: inherit;
+}
+
+.dbr__list {
+	list-style: none;
+}
+
+.dbr .dbr__text-btn {
+	margin: 1.1em 0 0;
+	padding: 0;
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--dbr-ink);
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: none;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
+}
+
+.dbr .dbr__text-btn:hover,
+.dbr .dbr__text-btn:focus {
+	background: transparent;
+	color: var(--dbr-ink);
+}
+
+/* Name and email. */
+.dbr__contact {
+	display: flex;
+	flex-direction: column;
+	gap: 1em;
+	margin: 1.3em 0 0;
+}
+
+.dbr__pair {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
+	gap: 1em 1.4em;
 }
 
 .dbr__field {
@@ -44,9 +373,7 @@
 	letter-spacing: inherit;
 }
 
-/* Fields: no boxes, one line under each. The selectors are doubled so that
-   theme styles for inputs do not win. */
-.dbr .dbr__input {
+.dbr .dbr__line {
 	display: block;
 	width: 100%;
 	margin: 0;
@@ -60,49 +387,20 @@
 	font: inherit;
 	letter-spacing: inherit;
 	line-height: 1.25;
-	resize: none;
-	overflow: hidden;
+	outline: none;
 	transition: border-color 0.15s ease;
 }
 
-.dbr .dbr__input::placeholder {
-	color: var(--dbr-muted);
-	opacity: 0.55;
-}
-
-.dbr .dbr__input:focus {
+.dbr .dbr__line:focus {
 	border-bottom-color: var(--dbr-ink);
 	outline: none;
+	box-shadow: none;
 }
 
-.dbr .dbr__input:focus-visible {
-	outline: 2px solid var(--dbr-ink);
-	outline-offset: 6px;
-}
-
-.dbr .dbr__input[aria-invalid="true"] {
+.dbr .dbr__line[aria-invalid="true"] {
 	border-bottom-color: #B4442F;
 }
 
-.dbr .dbr__select {
-	padding-right: 1.2em;
-	appearance: none;
-	-webkit-appearance: none;
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%237A7974' stroke-width='1.4'/%3E%3C/svg%3E");
-	background-repeat: no-repeat;
-	background-position: right 0.1em center;
-	background-size: 0.45em auto;
-	cursor: pointer;
-	text-overflow: ellipsis;
-}
-
-.dbr__pair {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 9em), 1fr));
-	gap: var(--dbr-gap) 1.4em;
-}
-
-/* Rows with a button and a small note beside it. */
 .dbr__row {
 	display: flex;
 	flex-wrap: wrap;
@@ -123,20 +421,17 @@
 	line-height: 1.1;
 	text-transform: none;
 	cursor: pointer;
-	transition: opacity 0.15s ease;
+	transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.dbr .dbr__btn:hover,
 .dbr .dbr__btn:focus {
 	background: transparent;
 	color: var(--dbr-ink);
-	opacity: 0.6;
 }
 
-.dbr .dbr__btn:focus-visible {
-	outline: 2px solid var(--dbr-ink);
-	outline-offset: 4px;
-	opacity: 1;
+.dbr .dbr__btn:hover {
+	background: var(--dbr-ink);
+	color: #fff;
 }
 
 .dbr .dbr__btn[disabled] {
@@ -150,125 +445,6 @@
 	width: 1.1em;
 	text-align: left;
 	animation: dbr-dots 1.2s steps(4, end) infinite;
-}
-
-@keyframes dbr-dots {
-	0% { content: ""; }
-	25% { content: "."; }
-	50% { content: ".."; }
-	75%, 100% { content: "..."; }
-}
-
-.dbr__note,
-.dbr__status {
-	margin: 0;
-	color: var(--dbr-muted);
-	font-size: var(--dbr-small);
-	font-weight: 400;
-	line-height: 1.4;
-	letter-spacing: 0;
-}
-
-.dbr__row .dbr__note {
-	flex: 1 1 14em;
-}
-
-.dbr__status:empty {
-	display: none;
-}
-
-.dbr__status.is-error {
-	color: #B4442F;
-}
-
-/* The draft brief. */
-.dbr__brief {
-	display: flex;
-	flex-direction: column;
-	gap: var(--dbr-gap);
-	padding-top: var(--dbr-gap);
-	border-top: 1px solid var(--dbr-line);
-}
-
-.dbr__brief[hidden],
-.dbr__questions[hidden],
-.dbr__done[hidden],
-.dbr__form[hidden] {
-	display: none;
-}
-
-.dbr__brief.is-in {
-	animation: dbr-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-@keyframes dbr-in {
-	from { opacity: 0; transform: translateY(12px); }
-	to { opacity: 1; transform: none; }
-}
-
-.dbr__chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.1em 0.9em;
-}
-
-.dbr .dbr__chip {
-	margin: 0;
-	padding: 0;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	box-shadow: none;
-	color: var(--dbr-muted);
-	font: inherit;
-	letter-spacing: inherit;
-	text-transform: none;
-	text-decoration: none;
-	cursor: pointer;
-	opacity: 0.8;
-}
-
-.dbr .dbr__chip:hover,
-.dbr .dbr__chip:focus {
-	background: transparent;
-	color: var(--dbr-muted);
-}
-
-.dbr .dbr__chip[aria-pressed="true"],
-.dbr .dbr__chip[aria-pressed="true"]:hover,
-.dbr .dbr__chip[aria-pressed="true"]:focus {
-	color: var(--dbr-ink);
-	opacity: 1;
-	text-decoration: underline;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 0.16em;
-}
-
-.dbr .dbr__chip:focus-visible {
-	outline: 2px solid var(--dbr-ink);
-	outline-offset: 4px;
-}
-
-.dbr__list {
-	margin: 0;
-	padding: 0;
-	list-style: none;
-	font-size: 0.6em;
-	line-height: 1.35;
-	letter-spacing: -0.1px;
-}
-
-.dbr__list li {
-	margin: 0;
-	padding: 0.25em 0;
-}
-
-.dbr__list li + li {
-	border-top: 1px solid var(--dbr-line);
-}
-
-.dbr__done {
-	margin: 0;
 }
 
 .dbr__done:focus {
@@ -287,6 +463,7 @@
 @media (max-width: 1024px) {
 	.dbr {
 		font-size: 29px;
+		--dbr-mid: 17px;
 	}
 }
 
@@ -294,26 +471,38 @@
 	.dbr {
 		font-size: 21px;
 		letter-spacing: -0.2px;
+		--dbr-mid: 16px;
 		--dbr-small: 14px;
 	}
 
-	.dbr__list {
-		font-size: 0.76em;
+	.dbr__rows {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.1em;
+	}
+
+	.dbr__dd {
+		margin-bottom: 0.7em !important;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.dbr__brief.is-in {
+	.dbr__q.is-in,
+	.dbr.is-thinking .dbr__icon svg {
 		animation: none;
 	}
 
+	.dbr__status.is-thinking::after,
 	.dbr .dbr__btn.is-busy::after {
 		content: "...";
 		animation: none;
 	}
 
-	.dbr .dbr__input,
-	.dbr .dbr__btn {
+	.dbr__ph,
+	.dbr__ask,
+	.dbr .dbr__chip,
+	.dbr .dbr__btn,
+	.dbr .dbr__go,
+	.dbr .dbr__line {
 		transition: none;
 	}
 }
