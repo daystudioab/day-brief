@@ -64,6 +64,18 @@ class Widget extends Widget_Base {
 			)
 		);
 		$this->add_control(
+			'mix',
+			array(
+				'label'        => 'Växla språk i de växlande texterna',
+				'type'         => Controls_Manager::SWITCHER,
+				'label_on'     => 'Ja',
+				'label_off'    => 'Nej',
+				'return_value' => 'yes',
+				'default'      => 'yes',
+				'description'  => 'Varannan text på engelska och varannan på svenska.',
+			)
+		);
+		$this->add_control(
 			'placeholders_en',
 			array(
 				'label'       => 'Växlande texter (engelska)',
@@ -154,6 +166,7 @@ class Widget extends Widget_Base {
 		echo Form::render( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Form::render().
 			array(
 				'lang'            => isset( $settings['lang'] ) ? $settings['lang'] : 'en',
+				'mix'             => ! isset( $settings['mix'] ) || 'yes' === $settings['mix'],
 				'placeholders_en' => isset( $settings['placeholders_en'] ) ? $settings['placeholders_en'] : '',
 				'placeholders_sv' => isset( $settings['placeholders_sv'] ) ? $settings['placeholders_sv'] : '',
 			)

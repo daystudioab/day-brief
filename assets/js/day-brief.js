@@ -218,6 +218,26 @@
 		var phIndex = 0;
 		var phTimer = null;
 
+		/* The rotating texts: every other one in each language, or only the current language. */
+		function phList() {
+			var all = config.ph || {};
+			var own = all[lang] || [];
+			if (!config.mix) {
+				return own;
+			}
+			var other = all[lang === 'sv' ? 'en' : 'sv'] || [];
+			var list = [];
+			for (var i = 0; i < Math.max(own.length, other.length); i++) {
+				if (own[i]) {
+					list.push(own[i]);
+				}
+				if (other[i]) {
+					list.push(other[i]);
+				}
+			}
+			return list;
+		}
+
 		function showPlaceholder(text) {
 			ph.textContent = text;
 		}
@@ -229,7 +249,7 @@
 		}
 
 		function rotate() {
-			var list = (config.ph && config.ph[lang]) || [];
+			var list = phList();
 			if (messages.length || list.length < 2 || input.value.length) {
 				return;
 			}
@@ -248,7 +268,7 @@
 		}
 
 		function startRotation() {
-			var list = (config.ph && config.ph[lang]) || [];
+			var list = phList();
 			showPlaceholder(list[0] || t.first_label);
 			phTimer = setInterval(rotate, ROTATE_MS);
 		}

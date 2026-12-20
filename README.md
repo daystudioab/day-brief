@@ -69,7 +69,9 @@ Inställningssidan visar hur lång tid det senaste svaret tog: tiden till de fö
 
 I Elementor-widgeten ställer du in de växlande platshållartexterna på engelska och svenska (en per rad) och vilket språk rutan visar före första svaret. Under **Stil** finns typsnitt, färger, rutans höjd och bakgrund samt maxbredd. Övriga texter finns på båda språken i `assets/js/day-brief.js`.
 
-Kortkoden tar ett valfritt språk: `[day_brief lang="sv"]`.
+De växlande texterna visas varannan på engelska och varannan på svenska. Det går att stänga av i widgeten.
+
+Kortkoden tar ett valfritt språk och kan stänga av växlingen: `[day_brief lang="sv" mix="0"]`.
 
 ## Filer
 
@@ -95,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.2** – De växlande texterna i rutan visas varannan på engelska och varannan på svenska (går att stänga av).
 - **0.4.1** – Gränsen per besökare räknas rätt (fast timme, 40 svar), gamla sparade gränser från 0.1 ersätts, tydligare text när gränsen nås och engelska som förvalt språk i widgeten.
 - **0.4.0** – Fast rektangulär ruta där äldre frågor och svar tonas bort i överkant, briefen i egen kolumn, strömmande svar och tidmätning på inställningssidan.
 - **0.3.0** – Uppdateringar från GitHub, med länken Sök efter uppdatering i tilläggslistan.

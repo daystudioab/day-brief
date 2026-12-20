@@ -1,14 +1,12 @@
 {
-  "version": "0.4.1",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.1.zip",
-  "sha256": "6fb463d30db55dc2e48a043ebe11478adafd67dfe7558467548bc8c1353019f1",
+  "version": "0.4.2",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.2.zip",
+  "sha256": "9c83c18686ccf7ce95232c2747e8f5a833d49337347db06bce90508bb16b8e85",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Gränsen per besökare räknas rätt: fast timme, 40 svar",
-    "Gamla sparade gränser från version 0.1 ersätts",
-    "Tydligare text när gränsen nås",
-    "Engelska som förvalt språk i widgeten"
+    "De växlande texterna i rutan visas varannan på engelska och varannan på svenska",
+    "Går att stänga av i widgeten"
   ]
 }

@@ -29,12 +29,24 @@ class Form {
 	}
 
 	public static function shortcode( $atts ) {
-		$atts = shortcode_atts( array( 'lang' => '' ), $atts, 'day_brief' );
-		return self::render( array( 'lang' => $atts['lang'] ) );
+		$atts = shortcode_atts(
+			array(
+				'lang' => '',
+				'mix'  => '1',
+			),
+			$atts,
+			'day_brief'
+		);
+		return self::render(
+			array(
+				'lang' => $atts['lang'],
+				'mix'  => ! in_array( strtolower( (string) $atts['mix'] ), array( '0', 'no', 'false' ), true ),
+			)
+		);
 	}
 
 	/**
-	 * @param array $args placeholders_en, placeholders_sv, lang ('', 'en' or 'sv').
+	 * @param array $args placeholders_en, placeholders_sv, lang ('', 'en' or 'sv'), mix (bool).
 	 * @return string
 	 */
 	public static function render( $args ) {
@@ -51,6 +63,7 @@ class Form {
 			'rest' => esc_url_raw( rest_url( 'day-brief/v1/' ) ),
 			'ai'   => Options::ai_enabled(),
 			'lang' => $lang,
+			'mix'  => ! isset( $args['mix'] ) || (bool) $args['mix'],
 			'ph'   => array(
 				'en' => $en,
 				'sv' => $sv,
