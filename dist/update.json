@@ -1,7 +1,7 @@
 {
-  "version": "0.4.13",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.13.zip",
-  "sha256": "3fa356eb15656ed010e09e84a3ab4569479f5af6f2007769a5cccfdf02a5fb27",
+  "version": "0.4.14",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.14.zip",
+  "sha256": "f8543cc3db9839ae9a7768d2ccbaa3dfbdd36274589cf6784b83cde6ebf0448b",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",

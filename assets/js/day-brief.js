@@ -344,7 +344,7 @@
 				return Promise.resolve(token);
 			}
 			if (!tokenPromise) {
-				tokenPromise = fetch(config.rest + 'token', { credentials: 'omit', cache: 'no-store' })
+				tokenPromise = fetch(config.rest + 'token', { credentials: 'same-origin', cache: 'no-store' })
 					.then(function (res) {
 						return res.json();
 					})
@@ -394,7 +394,7 @@
 					body.website = contact.elements.website ? contact.elements.website.value : '';
 					return fetch(config.rest + path, {
 						method: 'POST',
-						credentials: 'omit',
+						credentials: 'same-origin',
 						headers: { 'Content-Type': 'application/json' },
 						body: JSON.stringify(body)
 					});
@@ -428,7 +428,7 @@
 				.then(function (value) {
 					return fetch(config.rest + 'turn', {
 						method: 'POST',
-						credentials: 'omit',
+						credentials: 'same-origin',
 						headers: { 'Content-Type': 'application/json', Accept: 'text/event-stream, application/json' },
 						body: JSON.stringify({
 							messages: messages,
