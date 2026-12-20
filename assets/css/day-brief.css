@@ -9,8 +9,6 @@
 	--dbr-pad: 26px;
 	--dbr-mid: 17px;
 	--dbr-small: 15px;
-	--dbr-ease: cubic-bezier(0.22, 1, 0.36, 1); /* One curve and one tempo for everything that moves. */
-	--dbr-fast: 0.2s;
 
 	max-width: 1100px;
 	color: var(--dbr-ink);
@@ -49,7 +47,7 @@
 	border: 1px solid var(--dbr-line);
 	background: var(--dbr-bg);
 	overflow: hidden;
-	transition: height 0.45s var(--dbr-ease);
+	transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* No frame: the box is a slightly darker surface on the page. */
@@ -127,21 +125,13 @@
 	margin-bottom: 0.55em !important;
 }
 
-.dbr__q {
-	transition: opacity 0.12s ease;
-}
-
 .dbr__q.is-in {
-	animation: dbr-in var(--dbr-fast) var(--dbr-ease) backwards;
-}
-
-/* The answered question fades out but keeps its place, so nothing jumps before the next one. */
-.dbr__q.is-out {
-	opacity: 0;
+	animation: dbr-in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @keyframes dbr-in {
-	from { opacity: 0; transform: translateY(4px); }
+	from { opacity: 0; transform: translateY(8px); }
+	to { opacity: 1; transform: none; }
 }
 
 /* Answer options. */
@@ -151,41 +141,7 @@
 	flex-wrap: wrap;
 	gap: 8px;
 	margin-bottom: 0.8em;
-	transition: opacity 0.12s ease;
-}
-
-/* Options arrive one after the other, left to right. */
-.dbr .dbr__chip,
-.dbr__chips .dbr__multi {
-	animation: dbr-in var(--dbr-fast) var(--dbr-ease) backwards;
-	animation-delay: calc(var(--i, 0) * 30ms);
-}
-
-/* Continue slides in from the left when the first option is picked. */
-.dbr .dbr__chip.dbr__next {
-	animation: dbr-slide 0.15s var(--dbr-ease) backwards;
-}
-
-@keyframes dbr-slide {
-	from { opacity: 0; transform: translateX(-6px); }
-}
-
-/* Sent: what was not picked fades away, what was picked stays until the next words arrive. */
-.dbr .dbr__chips.is-leaving .dbr__chip,
-.dbr .dbr__chips.is-leaving .dbr__multi {
-	animation: none;
-	opacity: 0;
-	pointer-events: none;
-	transition: opacity 0.15s ease;
-}
-
-.dbr .dbr__chips.is-leaving .dbr__chip[aria-pressed="true"],
-.dbr .dbr__chips.is-leaving .dbr__chip.is-picked {
-	opacity: 1;
-}
-
-.dbr__chips.is-gone {
-	opacity: 0;
+	animation: dbr-in 0.3s ease both;
 }
 
 .dbr .dbr__chip {
@@ -203,7 +159,7 @@
 	letter-spacing: 0;
 	text-transform: none;
 	cursor: pointer;
-	transition: background-color 0.08s ease, color 0.08s ease, opacity 0.15s ease;
+	transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .dbr .dbr__chip:hover,
@@ -324,11 +280,6 @@
 
 .dbr .dbr__input:disabled {
 	opacity: 0.4;
-}
-
-/* While waiting, no prompt asks for an answer that has already been given. */
-.dbr .dbr__ask.is-sent .dbr__ph {
-	visibility: hidden;
 }
 
 /* An answer that has been sent and is waiting for the agent. */
@@ -520,22 +471,7 @@
 	font-weight: 420;
 	line-height: 1.4;
 	letter-spacing: 0;
-	animation: dbr-in var(--dbr-fast) var(--dbr-ease) backwards;
-}
-
-/* A new or changed row is tinted for half a second. */
-.dbr__dt.is-new,
-.dbr__dd.is-new {
-	animation: dbr-mark 0.6s ease-out backwards;
-}
-
-@keyframes dbr-mark {
-	from {
-		opacity: 0;
-		background-color: rgba(62, 61, 57, 0.12);
-		background-color: color-mix(in srgb, var(--dbr-ink) 12%, transparent);
-	}
-	40% { opacity: 1; }
+	animation: dbr-in 0.4s ease both;
 }
 
 .dbr .dbr__brief-title {
@@ -718,11 +654,7 @@
 	}
 
 	.dbr__q.is-in,
-	.dbr .dbr__chip,
-	.dbr__chips .dbr__multi,
-	.dbr .dbr__chip.dbr__next,
-	.dbr__dt.is-new,
-	.dbr__dd.is-new,
+	.dbr__chips,
 	.dbr__brief,
 	.dbr__ask.is-counting::after,
 	.dbr__ph.is-typing::after,
@@ -736,8 +668,6 @@
 	}
 
 	.dbr__ph,
-	.dbr__q,
-	.dbr__chips,
 	.dbr .dbr__chip,
 	.dbr .dbr__btn,
 	.dbr .dbr__go,

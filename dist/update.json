@@ -1,13 +1,11 @@
 {
-  "version": "0.4.29",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.29.zip",
-  "sha256": "6a443415b8ad7fa6497655f427287dccff33f4be36624f9dfeae4d786951af2f",
+  "version": "0.4.30",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.30.zip",
+  "sha256": "f71181d5973e6977517e2d0a7d2a0e76f962133db8f36e5464376a2a5a73f3d2",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Animationerna är omgjorda: en takt och en kurva för allt",
-    "Alternativen kommer in på rad, ovalda tonar bort när svaret skickas",
-    "Frågan byts mjukt och nya rader i briefen markeras kort"
+    "Animationerna är återställda till hur de var i 0.4.28"
   ]
 }

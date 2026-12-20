@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.30** – Animationerna är återställda till hur de var i 0.4.28.
 - **0.4.29** – Animationerna är omgjorda: en takt och en kurva, alternativen kommer in på rad, ovalda alternativ tonar bort när svaret skickas, frågan byts mjukt och nya rader i briefen markeras kort.
 - **0.4.28** – Texten i briefen är 1 px större.
 - **0.4.27** – Alternativ som utesluter varandra (ja eller nej, "bara X") går inte längre att kombinera. "Vet inte än" är alltid ett eget svar. Ljusare fokusram på knapparna.
