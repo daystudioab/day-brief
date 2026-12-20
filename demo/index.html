@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAY Brief – demo</title>
+<link rel="stylesheet" href="../assets/css/day-brief.css">
+<style>
+	body { margin: 0; padding: 60px 25px 120px; background: #ECECE8; font-family: "PP Neue", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+	.demo-note { max-width: 1100px; margin: 0 0 60px; color: #7A7974; font-size: 15px; line-height: 1.4; }
+</style>
+</head>
+<body>
+<p class="demo-note">Demo utan server. AI-svaret är ett fast exempel, och budgetintervallen är platshållare. Inget skickas.</p>
+		<div class="dbr" data-dbr="{&quot;rest&quot;:&quot;mock:\/\/&quot;,&quot;ai&quot;:true,&quot;t&quot;:{&quot;label&quot;:&quot;Start a project&quot;,&quot;placeholder&quot;:&quot;Tell us what you need, in your own words.&quot;,&quot;shape&quot;:&quot;Shape my brief&quot;,&quot;shaping&quot;:&quot;Shaping&quot;,&quot;reshape&quot;:&quot;Shape again&quot;,&quot;hint&quot;:&quot;AI turns your notes into a first brief. Only this text is sent to the AI.&quot;,&quot;project&quot;:&quot;Project&quot;,&quot;goal&quot;:&quot;Goal&quot;,&quot;scope&quot;:&quot;Scope&quot;,&quot;timeline&quot;:&quot;Timeline&quot;,&quot;budget&quot;:&quot;Budget&quot;,&quot;budget_none&quot;:&quot;Not sure yet&quot;,&quot;questions&quot;:&quot;Worth thinking about&quot;,&quot;brief_note&quot;:&quot;A first draft, not a quote. Edit anything.&quot;,&quot;name&quot;:&quot;Name&quot;,&quot;email&quot;:&quot;Email&quot;,&quot;send&quot;:&quot;Send&quot;,&quot;sending&quot;:&quot;Sending&quot;,&quot;reply&quot;:&quot;We reply within one business day.&quot;,&quot;done&quot;:&quot;Thanks. We have your brief and will be in touch.&quot;,&quot;err_short&quot;:&quot;Write a sentence or two first.&quot;,&quot;err_contact&quot;:&quot;Add your name and a valid email.&quot;,&quot;err_limit&quot;:&quot;That is a lot of drafts. Try again in a while, or just send your notes.&quot;,&quot;err_generic&quot;:&quot;The AI did not answer. You can still send your notes as they are.&quot;,&quot;err_send&quot;:&quot;Something went wrong. Please email us instead.&quot;}}">
+			<form class="dbr__form" novalidate>
+				<label class="dbr__label" for="dbr-1-notes">Start a project</label>
+				<textarea class="dbr__input dbr__notes" id="dbr-1-notes" name="notes" rows="2" maxlength="1500" placeholder="Tell us what you need, in your own words."></textarea>
+
+								<div class="dbr__row dbr__row--shape">
+					<button type="button" class="dbr__btn dbr__shape">Shape my brief</button>
+					<span class="dbr__note">AI turns your notes into a first brief. Only this text is sent to the AI.</span>
+				</div>
+				
+				<div class="dbr__brief" hidden>
+										<div class="dbr__field">
+						<span class="dbr__label" id="dbr-1-project">Project</span>
+						<div class="dbr__chips" role="group" aria-labelledby="dbr-1-project">
+														<button type="button" class="dbr__chip" aria-pressed="false" data-value="Brand identity">Brand identity</button>
+														<button type="button" class="dbr__chip" aria-pressed="false" data-value="Art direction">Art direction</button>
+														<button type="button" class="dbr__chip" aria-pressed="false" data-value="Website">Website</button>
+														<button type="button" class="dbr__chip" aria-pressed="false" data-value="E-commerce">E-commerce</button>
+														<button type="button" class="dbr__chip" aria-pressed="false" data-value="AI">AI</button>
+													</div>
+					</div>
+					
+					<div class="dbr__field">
+						<label class="dbr__label" for="dbr-1-goal">Goal</label>
+						<textarea class="dbr__input" id="dbr-1-goal" name="goal" rows="1" maxlength="400"></textarea>
+					</div>
+
+					<div class="dbr__field">
+						<label class="dbr__label" for="dbr-1-scope">Scope</label>
+						<textarea class="dbr__input" id="dbr-1-scope" name="scope" rows="3" maxlength="1200"></textarea>
+					</div>
+
+					<div class="dbr__pair">
+						<div class="dbr__field">
+							<label class="dbr__label" for="dbr-1-timeline">Timeline</label>
+							<input class="dbr__input" id="dbr-1-timeline" name="timeline" type="text" maxlength="120">
+						</div>
+												<div class="dbr__field">
+							<label class="dbr__label" for="dbr-1-budget">Budget</label>
+							<select class="dbr__input dbr__select" id="dbr-1-budget" name="budget">
+								<option value="">Not sure yet</option>
+																<option value="Example range A">Example range A</option>
+																<option value="Example range B">Example range B</option>
+																<option value="Example range C">Example range C</option>
+															</select>
+						</div>
+											</div>
+
+					<div class="dbr__field dbr__questions" hidden>
+						<span class="dbr__label">Worth thinking about</span>
+						<ul class="dbr__list"></ul>
+					</div>
+
+					<p class="dbr__note dbr__note--brief">A first draft, not a quote. Edit anything.</p>
+				</div>
+
+				<div class="dbr__pair dbr__contact">
+					<div class="dbr__field">
+						<label class="dbr__label" for="dbr-1-name">Name</label>
+						<input class="dbr__input" id="dbr-1-name" name="name" type="text" maxlength="120" autocomplete="name">
+					</div>
+					<div class="dbr__field">
+						<label class="dbr__label" for="dbr-1-email">Email</label>
+						<input class="dbr__input" id="dbr-1-email" name="email" type="email" maxlength="190" autocomplete="email">
+					</div>
+				</div>
+
+				<div class="dbr__hp" aria-hidden="true">
+					<label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+				</div>
+
+				<div class="dbr__row dbr__row--send">
+					<button type="submit" class="dbr__btn dbr__send">Send</button>
+					<span class="dbr__note">We reply within one business day.</span>
+				</div>
+
+				<p class="dbr__status" role="status" aria-live="polite"></p>
+			</form>
+
+			<p class="dbr__done" hidden tabindex="-1">Thanks. We have your brief and will be in touch.</p>
+		</div>
+		<script>
+/* Mocked endpoints, so the form can be tried without WordPress. */
+(function () {
+	var real = window.fetch;
+	function reply(data, delay) {
+		return new Promise(function (resolve) {
+			setTimeout(function () {
+				resolve(new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+			}, delay);
+		});
+	}
+	window.fetch = function (url, options) {
+		if (String(url).indexOf('mock://') !== 0) { return real.apply(this, arguments); }
+		if (/token$/.test(url)) { return reply({ token: 'demo' }, 50); }
+		if (/shape$/.test(url)) {
+			return reply({ brief: {
+				project_types: ['Brand identity', 'E-commerce'],
+				goal: 'Launch an online store for a new skincare brand with an identity that feels calm and premium.',
+				scope: ['Logo and visual identity', 'Packaging direction for three products', 'Shopify store with about 12 products', 'Product photography direction', 'Launch page and email signup'],
+				timeline: '10–12 weeks (typical)',
+				budget: 'Example range C',
+				questions: ['Do you have product photos, or should they be part of the project?', 'Which markets and languages should the store cover at launch?', 'Is there a fixed launch date?']
+			} }, 1400);
+		}
+		return reply({ ok: true }, 900);
+	};
+})();
+</script>
+<script src="../assets/js/day-brief.js"></script>
+</body>
+</html>
