@@ -34,6 +34,7 @@ class Form {
 				'lang' => '',
 				'mix'  => '1',
 				'compact' => '1',
+				'surface' => 'frame',
 			),
 			$atts,
 			'day_brief'
@@ -43,6 +44,7 @@ class Form {
 				'lang' => $atts['lang'],
 				'mix'  => ! in_array( strtolower( (string) $atts['mix'] ), array( '0', 'no', 'false' ), true ),
 				'compact' => ! in_array( strtolower( (string) $atts['compact'] ), array( '0', 'no', 'false' ), true ),
+				'tone'    => 'tone' === strtolower( (string) $atts['surface'] ),
 			)
 		);
 	}
@@ -75,7 +77,7 @@ class Form {
 
 		ob_start();
 		?>
-		<div class="dbr<?php echo ( ! isset( $args['compact'] ) || $args['compact'] ) ? ' is-compact' : ''; ?>" data-dbr="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
+		<div class="dbr<?php echo ( ! isset( $args['compact'] ) || $args['compact'] ) ? ' is-compact' : ''; ?><?php echo ! empty( $args['tone'] ) ? ' dbr--tone' : ''; ?>" data-dbr="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
 			<div class="dbr__frame">
 				<div class="dbr__main">
 					<div class="dbr__scroll">

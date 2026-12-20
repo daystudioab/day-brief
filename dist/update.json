@@ -1,11 +1,11 @@
 {
-  "version": "0.4.19",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.19.zip",
-  "sha256": "ecd45a1a1ba33c66e43fef7b6b8fb6c47bee17ffc3263978e8c92afaef921340",
+  "version": "0.4.20",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.20.zip",
+  "sha256": "2ad49f0855184450c6f9a244152d6c610ba89f5045421f42a646e9ed95452875",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Agenten frågar aldrig om budget två gånger och upprepar aldrig en fråga"
+    "Rutans yta kan väljas i widgeten: tunn ram eller ingen ram med en svag mörkare ton"
   ]
 }

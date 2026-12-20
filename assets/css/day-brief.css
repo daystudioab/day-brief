@@ -50,6 +50,36 @@
 	transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* No frame: the box is a slightly darker surface on the page. */
+.dbr {
+	--dbr-tone: 4.5%;
+}
+
+.dbr--tone .dbr__frame {
+	border-color: transparent;
+	background-color: var(--dbr-bg);
+	background-image: linear-gradient(rgba(62, 61, 57, 0.045), rgba(62, 61, 57, 0.045));
+	background-image: linear-gradient(color-mix(in srgb, var(--dbr-ink) var(--dbr-tone), transparent), color-mix(in srgb, var(--dbr-ink) var(--dbr-tone), transparent));
+}
+
+.dbr--tone .dbr__brief {
+	border-left-color: rgba(62, 61, 57, 0.08);
+	border-left-color: color-mix(in srgb, var(--dbr-ink) 8%, transparent);
+}
+
+.dbr--tone .dbr__brief.is-inline {
+	border-top-color: rgba(62, 61, 57, 0.08);
+	border-top-color: color-mix(in srgb, var(--dbr-ink) 8%, transparent);
+}
+
+/* On a toned surface a picked option needs a little more weight to stand out. */
+.dbr--tone .dbr__chip[aria-pressed="true"],
+.dbr--tone .dbr__chip[aria-pressed="true"]:hover,
+.dbr--tone .dbr__chip[aria-pressed="true"]:focus {
+	background: rgba(62, 61, 57, 0.2);
+	background: color-mix(in srgb, var(--dbr-ink) 20%, transparent);
+}
+
 /* Starts one row high. */
 .dbr.is-compact .dbr__frame {
 	height: calc(var(--dbr-pad) * 2 + 72px);

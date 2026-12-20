@@ -88,6 +88,30 @@ class Widget extends Widget_Base {
 			)
 		);
 		$this->add_control(
+			'surface',
+			array(
+				'label'   => 'Rutans yta',
+				'type'    => Controls_Manager::SELECT,
+				'default' => 'frame',
+				'options' => array(
+					'frame' => 'Tunn ram',
+					'tone'  => 'Ingen ram, svag mörkare ton',
+				),
+			)
+		);
+		$this->add_control(
+			'tone',
+			array(
+				'label'       => 'Tonens styrka (%)',
+				'type'        => Controls_Manager::SLIDER,
+				'range'       => array( 'px' => array( 'min' => 1, 'max' => 15, 'step' => 0.5 ) ),
+				'default'     => array( 'size' => 4.5 ),
+				'selectors'   => array( '{{WRAPPER}} .dbr' => '--dbr-tone: {{SIZE}}%;' ),
+				'condition'   => array( 'surface' => 'tone' ),
+				'description' => 'Hur mycket mörkare rutan är än bakgrunden.',
+			)
+		);
+		$this->add_control(
 			'placeholders_en',
 			array(
 				'label'       => 'Växlande texter (engelska)',
@@ -180,6 +204,7 @@ class Widget extends Widget_Base {
 				'lang'            => isset( $settings['lang'] ) ? $settings['lang'] : 'en',
 				'mix'             => ! isset( $settings['mix'] ) || 'yes' === $settings['mix'],
 				'compact'         => ! isset( $settings['compact'] ) || 'yes' === $settings['compact'],
+				'tone'            => isset( $settings['surface'] ) && 'tone' === $settings['surface'],
 				'placeholders_en' => isset( $settings['placeholders_en'] ) ? $settings['placeholders_en'] : '',
 				'placeholders_sv' => isset( $settings['placeholders_sv'] ) ? $settings['placeholders_sv'] : '',
 			)
