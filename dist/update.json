@@ -1,13 +1,12 @@
 {
-  "version": "0.4.5",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.5.zip",
-  "sha256": "86d1eb16e73c32455d58accf474ca802e9eda557ae603f78207e97e79a3fe1c0",
+  "version": "0.4.6",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.6.zip",
+  "sha256": "cb9f9a278378744dc0f29d9ddc89d86b5db482272946958651c7e836c5b98e5a",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Tidigare frågor och svar visas inte längre i rutan",
-    "Kortare brief: mål som en kort fras och högst fem korta punkter i omfattningen",
-    "Ramen byter inte färg när rutan är aktiv"
+    "Bättre svenska från agenten",
+    "En kort fråga i taget, utan förklaringar"
   ]
 }

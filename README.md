@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.6** – Bättre svenska och kortare frågor från agenten: en fråga i taget, utan förklaringar.
 - **0.4.5** – Tidigare frågor och svar visas inte längre i rutan, briefen är kortare och ramen byter inte färg när rutan är aktiv.
 - **0.4.4** – Sök efter uppdatering hittar en ny version direkt efter att den lagts upp, utan fem minuters fördröjning.
 - **0.4.3** – Ett klick på ett svarsalternativ går vidare direkt. Där flera val kan gälla skickas de av sig själva en kort stund efter sista klicket.
