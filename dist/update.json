@@ -1,11 +1,11 @@
 {
-  "version": "0.4.9",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.9.zip",
-  "sha256": "1bc891a2caa65ba5f3d6feefb8be3b5ce08f40cfd4af481d15e8b26fca12fcc2",
+  "version": "0.4.10",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.10.zip",
+  "sha256": "c460b59027dda8a4174a6045ef34de4f0c437bc3aa3abafbb0ddb5d64e3472a5",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Namn och e-post ställs som två frågor i rutan i stället för ett formulär, följt av en bekräftelse"
+    "Budgetfrågan lyder Ungefär vilken budget har ni (i kronor)?"
   ]
 }

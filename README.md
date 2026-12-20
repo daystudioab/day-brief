@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.10** – Budgetfrågan lyder "Ungefär vilken budget har ni (i kronor)?".
 - **0.4.9** – Namn och e-post ställs som två frågor i rutan ("Ditt namn?", "Din e-post?") i stället för ett formulär, följt av en bekräftelse.
 - **0.4.8** – Servern avgör språket utifrån vad besökaren skriver, så engelska frågor får engelska svar. Flerval skickas med knappen Fortsätt i stället för efter en paus.
 - **0.4.7** – Projekttyperna i briefen visas på svenska när besökaren skriver på svenska. Agenten kan inte längre avsluta med en fråga som inte går att besvara. Flerval markeras med "Välj ett eller flera". Texten "Tänker" och länken "Skicka som den är" är borta. Upp till åtta frågor per samtal.
