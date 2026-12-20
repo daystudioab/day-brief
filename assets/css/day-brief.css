@@ -45,6 +45,12 @@
 	border: 1px solid var(--dbr-line);
 	background: var(--dbr-bg);
 	overflow: hidden;
+	transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* One row high until the visitor starts writing. The script sets the exact height. */
+.dbr.is-compact:not(.is-open) .dbr__frame {
+	height: calc(var(--dbr-pad) * 2 + 72px);
 }
 
 .dbr__main {
@@ -599,6 +605,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.dbr__frame {
+		transition: none;
+	}
+
 	.dbr__q.is-in,
 	.dbr__chips,
 	.dbr__brief,

@@ -76,6 +76,18 @@ class Widget extends Widget_Base {
 			)
 		);
 		$this->add_control(
+			'compact',
+			array(
+				'label'        => 'Starta låg',
+				'type'         => Controls_Manager::SWITCHER,
+				'label_on'     => 'Ja',
+				'label_off'    => 'Nej',
+				'return_value' => 'yes',
+				'default'      => 'yes',
+				'description'  => 'Rutan är en rad hög tills besökaren börjar skriva. Då växer den nedåt till full höjd.',
+			)
+		);
+		$this->add_control(
 			'placeholders_en',
 			array(
 				'label'       => 'Växlande texter (engelska)',
@@ -167,6 +179,7 @@ class Widget extends Widget_Base {
 			array(
 				'lang'            => isset( $settings['lang'] ) ? $settings['lang'] : 'en',
 				'mix'             => ! isset( $settings['mix'] ) || 'yes' === $settings['mix'],
+				'compact'         => ! isset( $settings['compact'] ) || 'yes' === $settings['compact'],
 				'placeholders_en' => isset( $settings['placeholders_en'] ) ? $settings['placeholders_en'] : '',
 				'placeholders_sv' => isset( $settings['placeholders_sv'] ) ? $settings['placeholders_sv'] : '',
 			)

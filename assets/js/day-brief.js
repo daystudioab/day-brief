@@ -202,7 +202,7 @@
 			skipBtn.textContent = t.skip;
 			briefTitle.textContent = finished ? t.brief_ready : t.brief;
 			done.textContent = t.done;
-			aiNote.hidden = !config.ai;
+			aiNote.hidden = true;
 			if (brief) {
 				renderBrief();
 			}
@@ -289,7 +289,33 @@
 			phTimer = setInterval(rotate, ROTATE_MS);
 		}
 
+		/* Starts one row high and grows downwards when the visitor begins to write. Stays open after that. */
+		var frame = $('.dbr__frame');
+		function fitClosed() {
+			if (!root.classList.contains('is-compact') || root.classList.contains('is-open')) {
+				frame.style.height = '';
+				return;
+			}
+			var top = ask.getBoundingClientRect().top - frame.getBoundingClientRect().top;
+			frame.style.height = Math.round(2 * top + ask.offsetHeight) + 'px';
+		}
+		function openUp() {
+			if (root.classList.contains('is-open')) {
+				return;
+			}
+			root.classList.add('is-open');
+			frame.style.height = '';
+		}
+		window.addEventListener('resize', fitClosed);
+		window.addEventListener('load', fitClosed);
+		if (document.fonts && document.fonts.ready) {
+			document.fonts.ready.then(fitClosed);
+		}
+
 		input.addEventListener('input', function () {
+			if (input.value.length) {
+				openUp();
+			}
 			grow();
 			syncPlaceholder();
 			if (input.value.trim().length) {
@@ -706,6 +732,7 @@
 				submitContact();
 				return;
 			}
+			openUp();
 			var text = input.value.trim().slice(0, messages.length ? MAX_REPLY : 1500);
 			if (text.length < (messages.length ? 1 : MIN_FIRST)) {
 				if (!messages.length) {
@@ -812,6 +839,7 @@
 		startRotation();
 		syncPlaceholder();
 		grow();
+		fitClosed();
 	}
 
 	function boot(scope) {

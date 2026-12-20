@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.12** – Rutan startar en rad hög och växer nedåt när besökaren börjar skriva (kan stängas av i widgeten med Starta låg). Texten under rutan är borta.
 - **0.4.11** – På engelska frågar agenten efter budget i euro: "Roughly what budget do you have (in euros)?".
 - **0.4.10** – Budgetfrågan lyder "Ungefär vilken budget har ni (i kronor)?".
 - **0.4.9** – Namn och e-post ställs som två frågor i rutan ("Ditt namn?", "Din e-post?") i stället för ett formulär, följt av en bekräftelse.
