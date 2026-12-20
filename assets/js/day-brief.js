@@ -23,7 +23,13 @@
 			scope: 'Scope',
 			timeline: 'Timeline',
 			budget: 'Budget',
-			skip: 'Send it as it is',
+			skip: 'Send without more questions',
+			ask_name: 'Your name?',
+			ask_email: 'Your email?',
+			name_ph: 'First and last name',
+			email_ph: 'name@company.com',
+			err_email: 'That does not look like an email address.',
+			thanks: 'Thanks, %s. We have your brief and reply within one business day.',
 			name: 'Name',
 			email: 'Email',
 			send: 'Send brief',
@@ -54,7 +60,13 @@
 			scope: 'Omfattning',
 			timeline: 'Tidsplan',
 			budget: 'Budget',
-			skip: 'Skicka som den är',
+			skip: 'Skicka utan fler frågor',
+			ask_name: 'Ditt namn?',
+			ask_email: 'Din e-post?',
+			name_ph: 'För- och efternamn',
+			email_ph: 'namn@foretag.se',
+			err_email: 'Det ser inte ut som en e-postadress.',
+			thanks: 'Tack, %s. Vi har din brief och svarar inom en arbetsdag.',
 			name: 'Namn',
 			email: 'E-post',
 			send: 'Skicka briefen',
@@ -599,36 +611,99 @@
 			add(t.timeline, brief.timeline);
 			add(t.budget, brief.budget);
 			briefTitle.textContent = finished ? t.brief_ready : t.brief;
-			var sending = finished || !contact.hidden;
+			var sending = finished;
 			briefBox.hidden = !rows.children.length || (narrow.matches && !sending);
 		}
 
-		function openContact(focus) {
-			contact.hidden = false;
+		/* The last two questions, name and email, are asked in the same box. They never go to the agent. */
+		var stage = '';
+		var person = { name: '', email: '' };
+
+		function askContact(which) {
+			stage = which;
+			finished = true;
 			skipBtn.hidden = true;
+			showChips([], false);
+			showQuestion(which === 'name' ? t.ask_name : t.ask_email);
+			ask.hidden = false;
+			input.value = '';
+			input.setAttribute('maxlength', which === 'name' ? '120' : '190');
+			input.setAttribute('autocomplete', which);
+			input.setAttribute('inputmode', which === 'email' ? 'email' : 'text');
+			input.setAttribute('autocapitalize', which === 'email' ? 'none' : 'words');
+			input.setAttribute('aria-label', which === 'name' ? t.ask_name : t.ask_email);
+			input.setAttribute('aria-invalid', 'false');
+			showPlaceholder(which === 'name' ? t.name_ph : t.email_ph);
+			grow();
+			syncPlaceholder();
+			say('');
 			if (brief) {
 				renderBrief();
 			}
-			if (focus) {
-				contact.elements.name.focus({ preventScroll: true });
-			}
+			input.focus({ preventScroll: true });
 			stick();
 		}
 
-		function finish(message) {
-			finished = true;
-			if (question.hidden) {
-				showQuestion(message);
-			} else {
-				question.textContent = message;
+		function finish() {
+			askContact('name');
+		}
+
+		function sendBrief() {
+			say('');
+			setBusy(true);
+			post('send', { name: person.name, email: person.email, messages: messages.slice(), brief: brief, lang: lang })
+				.then(function (res) {
+					setBusy(false);
+					if (!res.ok || !res.data.ok) {
+						throw res;
+					}
+					stage = 'sent';
+					question.textContent = t.thanks.replace('%s', person.name.split(/\s+/)[0]);
+					[chips, ask, aiNote].forEach(function (node) {
+						node.hidden = true;
+					});
+					/* The confirmation is the first thing in the box: show it, with the brief below. */
+					scroller.scrollTop = 0;
+					markScrolled();
+				})
+				.catch(function (res) {
+					setBusy(false);
+					input.value = person.email;
+					grow();
+					syncPlaceholder();
+					say(res && res.status === 429 ? t.err_limit : t.err_send, true);
+				});
+		}
+
+		function submitContact() {
+			var text = input.value.trim();
+			if (stage === 'name') {
+				if (!text) {
+					input.focus();
+					return;
+				}
+				person.name = text.slice(0, 120);
+				askContact('email');
+				return;
 			}
-			showChips([], false);
-			ask.hidden = true;
-			openContact(true);
+			if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
+				input.setAttribute('aria-invalid', 'true');
+				say(t.err_email, true);
+				input.focus();
+				return;
+			}
+			person.email = text.slice(0, 190);
+			input.value = '';
+			grow();
+			sendBrief();
 		}
 
 		function submitAnswer() {
-			if (busy || finished) {
+			if (busy || stage === 'sent') {
+				return;
+			}
+			if (stage) {
+				submitContact();
 				return;
 			}
 			var text = input.value.trim().slice(0, messages.length ? MAX_REPLY : 1500);
@@ -657,7 +732,7 @@
 			say('');
 
 			if (!config.ai) {
-				finish(t.no_ai);
+				finish();
 				return;
 			}
 
@@ -679,7 +754,8 @@
 						applyTexts();
 					}
 					if (step.done) {
-						finish(step.message);
+						renderBrief();
+						finish();
 						return;
 					}
 					if (question.hidden) {
@@ -705,11 +781,9 @@
 					grow();
 					syncPlaceholder();
 					say(res && res.status === 429 ? (messages.length ? t.err_limit_send : t.err_limit) : t.err_generic, true);
-					if (messages.length) {
-						openContact(false);
-					} else {
-						stick();
-					}
+					/* If the agent is down, the visitor can still leave what they have written. */
+					skipBtn.hidden = !messages.length;
+					stick();
 				});
 		}
 
@@ -719,65 +793,16 @@
 		});
 
 		skipBtn.addEventListener('click', function () {
-			openContact(true);
+			var pending = input.value.trim();
+			if (pending && messages.length && messages[messages.length - 1].role === 'assistant') {
+				messages.push({ role: 'user', text: pending.slice(0, MAX_REPLY) });
+			}
+			askContact('name');
 		});
 
 		/* ---------------------------------------------------------------- */
 		/* Send                                                             */
 		/* ---------------------------------------------------------------- */
-
-		contact.addEventListener('submit', function (event) {
-			event.preventDefault();
-			if (busy) {
-				return;
-			}
-			var name = contact.elements.name;
-			var email = contact.elements.email;
-			var nameOk = name.value.trim().length > 0;
-			var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim());
-			name.setAttribute('aria-invalid', nameOk ? 'false' : 'true');
-			email.setAttribute('aria-invalid', emailOk ? 'false' : 'true');
-			if (!nameOk || !emailOk) {
-				(nameOk ? email : name).focus({ preventScroll: true });
-				say(t.err_contact, true);
-				return;
-			}
-
-			/* A half-written answer still belongs in the brief. */
-			var sent = messages.slice();
-			var pending = input.value.trim();
-			if (pending && !finished && sent.length && sent[sent.length - 1].role === 'assistant') {
-				sent.push({ role: 'user', text: pending.slice(0, MAX_REPLY) });
-			}
-
-			say('');
-			busy = true;
-			sendBtn.disabled = true;
-			sendBtn.classList.add('is-busy');
-			sendBtn.textContent = t.sending;
-			var fail = function (res) {
-				busy = false;
-				sendBtn.disabled = false;
-				sendBtn.classList.remove('is-busy');
-				sendBtn.textContent = t.send;
-				say(res && res.status === 429 ? t.err_limit : t.err_send, true);
-			};
-			post('send', { name: name.value.trim(), email: email.value.trim(), messages: sent, brief: brief, lang: lang })
-				.then(function (res) {
-					if (!res.ok || !res.data.ok) {
-						fail(res);
-						return;
-					}
-					[question, chips, ask, contact, aiNote].forEach(function (node) {
-						node.hidden = true;
-					});
-					skipBtn.hidden = true;
-					done.hidden = false;
-					done.focus({ preventScroll: true });
-					stick();
-				})
-				.catch(fail);
-		});
 
 		if (narrow.addEventListener) {
 			narrow.addEventListener('change', placeBrief);

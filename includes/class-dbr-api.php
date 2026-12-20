@@ -463,7 +463,7 @@ class Api {
 				'- brief: a very short summary, updated every turn from everything the visitor has said. project_types only from the service names above. goal is a phrase of at most eight words, not a full sentence. scope is at most five deliverables or features the visitor has asked for or accepted, each two or three words. timeline and budget are at most four words each, and empty until the visitor has given them. Use only what the visitor said.',
 				'- Plan your questions. Two or three about the need and the scope are enough; then ask the deadline, then the budget. By visitor message 5 you must have asked about both the deadline and the budget.',
 				'- Budget takes one question. When the visitor gives a figure, a range, or says they do not know, accept it and do not ask again.',
-				'- done: set it to true when you know what they need, the scope, the deadline and the budget, or when the visitor does not know or does not want to say. Never set done to true in a message that asks something: the visitor cannot answer after that. When done, suggestions is empty and message is exactly: "' . self::closing( $lang ) . '"',
+				'- done: set it to true when you know what they need, the scope, the deadline and the budget, or when the visitor does not know or does not want to say. Never set done to true while you still have a project question: the visitor cannot answer it after that. When done, suggestions is empty and message is exactly this, which starts the contact step: "' . self::closing( $lang ) . '"',
 				'',
 				'Examples of good messages:',
 				$sv ? '- Visitor: "Vi hyr ut släpvagnar och behöver en ny hemsida." Message: "Ska kunderna kunna boka släp direkt på hemsidan?" Suggestions: "Ja, boka online", "Nej, bara visa utbudet", "Vet inte än".' : '- Visitor: "We rent out trailers and need a new website." Message: "Should customers be able to book a trailer on the site?" Suggestions: "Yes, book online", "No, just show the range", "Not sure yet".',
@@ -621,10 +621,9 @@ class Api {
 	/**
 	 * Whatever the model returns is reduced to plain text of bounded length.
 	 */
+	/** What the box shows when the agent is done: the first of the two contact questions. */
 	private static function closing( $lang ) {
-		return 'sv' === $lang
-			? 'Briefen är klar. Lämna namn och e-post, så återkommer vi med en offert.'
-			: 'The brief is ready. Leave your name and email and we will come back with a quote.';
+		return 'sv' === $lang ? 'Ditt namn?' : 'Your name?';
 	}
 
 	private static function clean_step( $input, $messages ) {
@@ -632,7 +631,7 @@ class Api {
 		$message = self::text( isset( $input['message'] ) ? $input['message'] : '', 400 );
 		$last    = self::visitor_turns( $messages ) >= self::MAX_TURNS;
 		// A message that still asks something is not an ending, whatever the model says.
-		$done = $last || ( ! empty( $input['done'] ) && false === strpos( $message, '?' ) );
+		$done = $last || ( ! empty( $input['done'] ) && ( false === strpos( $message, '?' ) || self::closing( $lang ) === $message ) );
 		if ( $done ) {
 			// The ending is always the same sentence, so it can never be a question without a place to answer.
 			$message = self::closing( $lang );

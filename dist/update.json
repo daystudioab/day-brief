@@ -1,12 +1,11 @@
 {
-  "version": "0.4.8",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.8.zip",
-  "sha256": "c00f1d4ea672d145306c7faeb82a7333b3adb6ef82663a862c23e8376fe7aede",
+  "version": "0.4.9",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.9.zip",
+  "sha256": "1bc891a2caa65ba5f3d6feefb8be3b5ce08f40cfd4af481d15e8b26fca12fcc2",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Servern avgör språket utifrån vad besökaren skriver, så engelska frågor får engelska svar",
-    "Flerval skickas med knappen Fortsätt i stället för efter en paus"
+    "Namn och e-post ställs som två frågor i rutan i stället för ett formulär, följt av en bekräftelse"
   ]
 }
