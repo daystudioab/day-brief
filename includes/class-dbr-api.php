@@ -78,11 +78,28 @@ class Api {
 	}
 
 	/**
+	 * True when the request comes from a logged-in administrator of this site, so that
+	 * testing the box does not run into the visitor limit. Read from the login cookie,
+	 * because these requests carry no REST nonce. It only lifts the hourly limit; the
+	 * daily cap still applies.
+	 */
+	private static function is_site_admin() {
+		if ( ! defined( 'LOGGED_IN_COOKIE' ) || empty( $_COOKIE[ LOGGED_IN_COOKIE ] ) || ! function_exists( 'wp_validate_auth_cookie' ) ) {
+			return false;
+		}
+		$user_id = wp_validate_auth_cookie( wp_unslash( $_COOKIE[ LOGGED_IN_COOKIE ] ), 'logged_in' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+		return $user_id && user_can( $user_id, 'manage_options' );
+	}
+
+	/**
 	 * Count one request per visitor in a fixed window of one hour. Returns false
 	 * when over the limit. The window starts at the first request and is not
 	 * extended by later ones.
 	 */
 	private static function allow( $bucket, $limit ) {
+		if ( self::is_site_admin() ) {
+			return true;
+		}
 		$key   = self::visitor_key( $bucket );
 		$state = get_transient( $key );
 		$now   = time();

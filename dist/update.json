@@ -1,12 +1,11 @@
 {
-  "version": "0.4.12",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.12.zip",
-  "sha256": "ad617cac72de2c004fd9d760d4992a9dda1d68c180e2412b72544bc7f975da0c",
+  "version": "0.4.13",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.13.zip",
+  "sha256": "3fa356eb15656ed010e09e84a3ab4569479f5af6f2007769a5cccfdf02a5fb27",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Rutan startar en rad hög och växer nedåt när besökaren börjar skriva",
-    "Texten under rutan är borta"
+    "Inloggade administratörer omfattas inte av gränsen per besökare och timme"
   ]
 }
