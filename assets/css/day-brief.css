@@ -207,8 +207,25 @@
 	height: 0.74em;
 }
 
-/* No icon. A blinking text cursor says "write here"; while the agent works it pulses instead. */
-.dbr__box::before {
+/* No icon. The start prompt is typed out, with a cursor after its last letter. */
+.dbr__ph.is-typing::after {
+	content: "";
+	display: inline-block;
+	width: max(1.5px, 0.045em);
+	height: 1em;
+	margin-left: 0.06em;
+	vertical-align: -0.14em;
+	background: var(--dbr-ink);
+	animation: dbr-caret 1.1s steps(1, end) infinite;
+}
+
+/* Solid while letters are being written or erased, like a real cursor. */
+.dbr__ph.is-typing.is-writing::after {
+	animation: none;
+}
+
+/* While the agent works, a cursor pulses at the start of the line. */
+.dbr.is-thinking .dbr__box::before {
 	content: "";
 	position: absolute;
 	left: -0.06em;
@@ -217,16 +234,6 @@
 	height: 1em;
 	background: var(--dbr-ink);
 	pointer-events: none;
-	animation: dbr-caret 1.1s steps(1, end) infinite;
-}
-
-.dbr__box:focus-within::before,
-.dbr__ask.has-text .dbr__box::before {
-	display: none;
-}
-
-.dbr.is-thinking .dbr__box::before {
-	display: block;
 	animation: dbr-wait 0.9s ease-in-out infinite;
 }
 
@@ -644,7 +651,7 @@
 	.dbr__chips,
 	.dbr__brief,
 	.dbr__ask.is-counting::after,
-	.dbr__box::before,
+	.dbr__ph.is-typing::after,
 	.dbr.is-thinking .dbr__box::before {
 		animation: none;
 	}

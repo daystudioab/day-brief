@@ -1,11 +1,11 @@
 {
-  "version": "0.4.24",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.24.zip",
-  "sha256": "0e7beb820ac6d94cc7c9c54fb7dc3c01e0eae22eec76acedffc7b25ccafc5f35",
+  "version": "0.4.25",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.25.zip",
+  "sha256": "21390a5a8226e38826b68a4dab0303a92950a7dd721b50185076da253af005de",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "AI-ikonen är ersatt av en blinkande textmarkör som pulserar medan agenten arbetar"
+    "De växlande texterna skrivs fram med skrivmaskinseffekt, med en blinkande markör efter sista bokstaven"
   ]
 }

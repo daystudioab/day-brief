@@ -6,6 +6,9 @@
 	var MAX_REPLY = 600;
 	var TOKEN_MIN_AGE = 2200; // The server rejects tokens younger than two seconds.
 	var ROTATE_MS = 3400;
+	var TYPE_MS = 46;   // Per letter when writing a prompt.
+	var ERASE_MS = 20;  // Per letter when erasing it.
+	var HOLD_MS = 2200; // How long a finished prompt stands.
 
 	var TEXTS = {
 		en: {
@@ -274,7 +277,9 @@
 			return list;
 		}
 
+		/* Any other placeholder (an answer prompt, the name hint) is plain text and ends the typing. */
 		function showPlaceholder(text) {
+			stopTyping();
 			ph.textContent = text;
 		}
 
@@ -284,30 +289,99 @@
 			ask.classList.toggle('has-text', !empty);
 		}
 
-		function rotate() {
+		/*
+		 * The start state types its prompts like a typewriter, with a cursor after the last letter:
+		 * write, hold, erase, next. It runs only while the box is untouched; a click shows the
+		 * whole line and hands over to the browser's own cursor.
+		 */
+		var typing = false;
+
+		function atStart() {
+			return !messages.length && !stage && !busy && input.value.length === 0;
+		}
+
+		function stopTyping() {
+			typing = false;
+			clearTimeout(phTimer);
+			ph.classList.remove('is-typing', 'is-writing');
+		}
+
+		function typeNext(phase, pos) {
 			var list = phList();
-			if (messages.length || list.length < 2 || input.value.length) {
+			var text = list[phIndex % (list.length || 1)] || t.first_label;
+			if (!typing || !atStart()) {
+				return;
+			}
+			if (phase === 'write') {
+				ph.classList.add('is-writing');
+				ph.textContent = text.slice(0, pos);
+				if (pos < text.length) {
+					phTimer = setTimeout(function () {
+						typeNext('write', pos + 1);
+					}, TYPE_MS + Math.random() * TYPE_MS * 0.8);
+					return;
+				}
+				ph.classList.remove('is-writing');
+				if (list.length < 2) {
+					return; // One prompt: it stays, with the cursor blinking after it.
+				}
+				phTimer = setTimeout(function () {
+					typeNext('erase', text.length);
+				}, HOLD_MS);
+				return;
+			}
+			ph.classList.add('is-writing');
+			ph.textContent = text.slice(0, pos);
+			if (pos > 0) {
+				phTimer = setTimeout(function () {
+					typeNext('erase', pos - 1);
+				}, ERASE_MS);
 				return;
 			}
 			phIndex = (phIndex + 1) % list.length;
-			if (reduce) {
-				showPlaceholder(list[phIndex]);
-				return;
-			}
-			ph.classList.add('is-out');
-			setTimeout(function () {
-				if (!messages.length) {
-					showPlaceholder(list[phIndex]);
-				}
-				ph.classList.remove('is-out');
-			}, 260);
+			phTimer = setTimeout(function () {
+				typeNext('write', 1);
+			}, 380);
 		}
 
 		function startRotation() {
 			var list = phList();
-			showPlaceholder(list[0] || t.first_label);
-			phTimer = setInterval(rotate, ROTATE_MS);
+			clearTimeout(phTimer);
+			if (reduce) {
+				// No motion: the whole line, changed now and then.
+				ph.textContent = list[phIndex % (list.length || 1)] || t.first_label;
+				ph.classList.add('is-typing');
+				if (list.length > 1) {
+					phTimer = setTimeout(function () {
+						if (atStart() && document.activeElement !== input) {
+							phIndex = (phIndex + 1) % list.length;
+						}
+						if (atStart()) {
+							startRotation();
+						}
+					}, ROTATE_MS);
+				}
+				return;
+			}
+			typing = true;
+			ph.classList.add('is-typing');
+			typeNext('write', 1);
 		}
+
+		input.addEventListener('focus', function () {
+			if (typing) {
+				var list = phList();
+				stopTyping();
+				ph.textContent = list[phIndex % (list.length || 1)] || t.first_label;
+			}
+		});
+		input.addEventListener('blur', function () {
+			if (!typing && atStart()) {
+				var list = phList();
+				phIndex = (phIndex + 1) % (list.length || 1);
+				startRotation();
+			}
+		});
 
 		input.addEventListener('input', function () {
 			grow();
@@ -740,7 +814,7 @@
 			var first = !messages.length;
 			messages.push({ role: 'user', text: text });
 			if (first) {
-				clearInterval(phTimer);
+				stopTyping();
 				input.setAttribute('maxlength', String(MAX_REPLY));
 			}
 			addToLog(asked, text);
