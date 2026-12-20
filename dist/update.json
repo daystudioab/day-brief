@@ -1,13 +1,11 @@
 {
-  "version": "0.4.27",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.27.zip",
-  "sha256": "6262bfb22ba7109f3bedaeb936376c8d51f925d8450840f2a57c17ff0bc7a3d4",
+  "version": "0.4.28",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.28.zip",
+  "sha256": "24c47714105d4fd037f99e895898be73a40c4f49a858a7dffb83d4c9085b49aa",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Alternativ som utesluter varandra går inte längre att kombinera",
-    "Vet inte än är alltid ett eget svar",
-    "Ljusare fokusram på knapparna"
+    "Texten i briefen är 1 px större"
   ]
 }

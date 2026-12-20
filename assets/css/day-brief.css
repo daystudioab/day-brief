@@ -467,7 +467,7 @@
 	padding: var(--dbr-pad);
 	border-left: 1px solid var(--dbr-line);
 	overflow: hidden;
-	font-size: var(--dbr-mid);
+	font-size: calc(var(--dbr-mid) + 1px);
 	font-weight: 420;
 	line-height: 1.4;
 	letter-spacing: 0;
