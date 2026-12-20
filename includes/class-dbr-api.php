@@ -356,7 +356,8 @@ class Api {
 		flush();
 
 		$started = microtime( true );
-		$quiet   = self::visitor_turns( $messages ) >= self::MAX_TURNS; // The last answer is a fixed sentence.
+		// The last answer is a fixed sentence, and so is the one after the budget answer: do not show the model's words.
+		$quiet   = self::visitor_turns( $messages ) >= self::MAX_TURNS || self::budget_asked( $messages );
 		$first   = 0.0;
 		$pending = '';
 		$raw     = '';
@@ -479,7 +480,7 @@ class Api {
 				'- Never state or estimate a price yourself, and never promise a delivery date. If asked, say the studio returns with a quote.',
 				'- brief: a very short summary, updated every turn from everything the visitor has said. project_types only from the service names above. goal is a phrase of at most eight words, not a full sentence. scope is at most five deliverables or features the visitor has asked for or accepted, each two or three words. timeline and budget are at most four words each, and empty until the visitor has given them. Use only what the visitor said.',
 				'- Plan your questions. Two or three about the need and the scope are enough; then ask the deadline, then the budget. By visitor message 5 you must have asked about both the deadline and the budget.',
-				'- Budget takes one question. When the visitor gives a figure, a range, or says they do not know, accept it and do not ask again.',
+				'- Budget takes one question and is the last one. When the visitor has answered it with a figure, a range, or by saying they do not know, set done to true in that same turn. Never ask about the budget twice.',
 				'- done: set it to true when you know what they need, the scope, the deadline and the budget, or when the visitor does not know or does not want to say. Never set done to true while you still have a project question: the visitor cannot answer it after that. When done, suggestions is empty and message is exactly this, which starts the contact step: "' . self::closing( $lang ) . '"',
 				'',
 				'Examples of good messages:',
@@ -643,12 +644,47 @@ class Api {
 		return 'sv' === $lang ? 'Ditt namn?' : 'Your name?';
 	}
 
+	private static function squash( $text ) {
+		$text = function_exists( 'mb_strtolower' ) ? mb_strtolower( $text ) : strtolower( $text );
+		return preg_replace( '/[^\p{L}\p{N}]+/u', '', $text );
+	}
+
+	/** True when the agent has already asked exactly this. */
+	private static function asked_before( $message, $messages ) {
+		$needle = self::squash( $message );
+		if ( '' === $needle ) {
+			return false;
+		}
+		foreach ( $messages as $item ) {
+			if ( 'assistant' === $item['role'] && self::squash( $item['text'] ) === $needle ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** True when an earlier question was about the budget, and the visitor has answered it. */
+	private static function budget_asked( $messages ) {
+		$count = count( $messages );
+		foreach ( $messages as $i => $item ) {
+			if ( 'assistant' === $item['role'] && false !== stripos( $item['text'], 'budget' ) && $i < $count - 1 ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private static function clean_step( $input, $messages ) {
 		$lang    = self::visitor_lang( $messages );
 		$message = self::text( isset( $input['message'] ) ? $input['message'] : '', 400 );
 		$last    = self::visitor_turns( $messages ) >= self::MAX_TURNS;
 		// A message that still asks something is not an ending, whatever the model says.
 		$done = $last || ( ! empty( $input['done'] ) && ( false === strpos( $message, '?' ) || self::closing( $lang ) === $message ) );
+		// A question the visitor has already answered is never asked twice: budget is the
+		// last topic, so a second budget question, or any repeated question, ends the interview.
+		if ( ! $done && ( self::asked_before( $message, $messages ) || ( self::budget_asked( $messages ) && false !== stripos( $message, 'budget' ) ) ) ) {
+			$done = true;
+		}
 		if ( $done ) {
 			// The ending is always the same sentence, so it can never be a question without a place to answer.
 			$message = self::closing( $lang );
