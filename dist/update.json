@@ -1,11 +1,11 @@
 {
-  "version": "0.4.22",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.22.zip",
-  "sha256": "91505cdc0091396d4ac1a327d347b9b1397dd3ff67e2bd55e03ab55380650c90",
+  "version": "0.4.23",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.23.zip",
+  "sha256": "e20532713f79a76a92dd80432da86b6d3198b88ac8cabbb8caf0989e96415ba4",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Den lilla texten har vikten 420"
+    "Den stora texten i rutan har samma storlek som sidans löptext: 37, 29 och 21 px"
   ]
 }

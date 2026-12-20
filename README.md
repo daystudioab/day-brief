@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.23** – Den stora texten i rutan har samma storlek som sidans löptext: 37 px på dator, 29 px på surfplatta och 21 px på mobil.
 - **0.4.22** – Den lilla texten har vikten 420.
 - **0.4.21** – Den lilla texten (brief, svarsalternativ och smårader) har vikten 415.
 - **0.4.20** – Rutans yta kan väljas i widgeten: tunn ram eller ingen ram med en svag mörkare ton, med reglage för tonens styrka.
