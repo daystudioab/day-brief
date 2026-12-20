@@ -87,9 +87,7 @@ class Form {
 						<div class="dbr__chips" hidden></div>
 
 						<form class="dbr__ask" novalidate>
-							<span class="dbr__icon" aria-hidden="true">
-								<svg viewBox="0 0 24 24" width="24" height="24" focusable="false"><path d="M12 2C12.8 8 16 11.2 22 12C16 12.8 12.8 16 12 22C11.2 16 8 12.8 2 12C8 11.2 11.2 8 12 2Z" fill="currentColor"/></svg>
-							</span>
+
 							<div class="dbr__box">
 								<textarea class="dbr__input" id="<?php echo esc_attr( $uid ); ?>-input" rows="1" maxlength="<?php echo (int) Api::MAX_FIRST; ?>" autocomplete="off"></textarea>
 								<span class="dbr__ph" aria-hidden="true"></span>

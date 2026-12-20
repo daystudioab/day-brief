@@ -193,7 +193,6 @@
 	margin: 0;
 }
 
-.dbr__icon,
 .dbr .dbr__go {
 	display: flex;
 	flex: none;
@@ -203,23 +202,41 @@
 	height: 1.25em;
 }
 
-.dbr__icon svg,
 .dbr__go svg {
 	width: 0.74em;
 	height: 0.74em;
 }
 
-.dbr__icon {
-	color: var(--dbr-ink);
+/* No icon. A blinking text cursor says "write here"; while the agent works it pulses instead. */
+.dbr__box::before {
+	content: "";
+	position: absolute;
+	left: -0.06em;
+	top: 0.1em;
+	width: max(1.5px, 0.045em);
+	height: 1em;
+	background: var(--dbr-ink);
+	pointer-events: none;
+	animation: dbr-caret 1.1s steps(1, end) infinite;
 }
 
-.dbr.is-thinking .dbr__icon svg {
-	animation: dbr-pulse 1.1s ease-in-out infinite;
+.dbr__box:focus-within::before,
+.dbr__ask.has-text .dbr__box::before {
+	display: none;
 }
 
-@keyframes dbr-pulse {
-	0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
-	50% { transform: scale(0.72) rotate(45deg); opacity: 0.45; }
+.dbr.is-thinking .dbr__box::before {
+	display: block;
+	animation: dbr-wait 0.9s ease-in-out infinite;
+}
+
+@keyframes dbr-caret {
+	50% { opacity: 0; }
+}
+
+@keyframes dbr-wait {
+	0%, 100% { opacity: 1; transform: scaleY(1); }
+	50% { opacity: 0.3; transform: scaleY(0.55); }
 }
 
 .dbr__box {
@@ -627,7 +644,8 @@
 	.dbr__chips,
 	.dbr__brief,
 	.dbr__ask.is-counting::after,
-	.dbr.is-thinking .dbr__icon svg {
+	.dbr__box::before,
+	.dbr.is-thinking .dbr__box::before {
 		animation: none;
 	}
 

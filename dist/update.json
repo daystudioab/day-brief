@@ -1,11 +1,11 @@
 {
-  "version": "0.4.23",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.23.zip",
-  "sha256": "e20532713f79a76a92dd80432da86b6d3198b88ac8cabbb8caf0989e96415ba4",
+  "version": "0.4.24",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.24.zip",
+  "sha256": "0e7beb820ac6d94cc7c9c54fb7dc3c01e0eae22eec76acedffc7b25ccafc5f35",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Den stora texten i rutan har samma storlek som sidans löptext: 37, 29 och 21 px"
+    "AI-ikonen är ersatt av en blinkande textmarkör som pulserar medan agenten arbetar"
   ]
 }
