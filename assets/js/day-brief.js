@@ -13,6 +13,7 @@
 			first_label: 'Describe your project',
 			answer_label: 'Your answer',
 			answer_ph: 'Type your answer',
+			multi_hint: 'Choose one or more',
 			go: 'Send',
 			thinking: 'Thinking',
 			brief: 'Your brief so far',
@@ -42,6 +43,7 @@
 			first_label: 'Beskriv ditt projekt',
 			answer_label: 'Ditt svar',
 			answer_ph: 'Skriv ditt svar',
+			multi_hint: 'Välj ett eller flera',
 			go: 'Skicka',
 			thinking: 'Tänker',
 			brief: 'Din brief hittills',
@@ -561,6 +563,9 @@
 				});
 				chips.appendChild(chip);
 			});
+			if (multi && chips.children.length) {
+				chips.appendChild(el('span', 'dbr__note dbr__multi', t.multi_hint));
+			}
 			chips.hidden = !chips.children.length;
 		}
 
@@ -583,7 +588,11 @@
 				}
 				rows.appendChild(dd);
 			};
-			add(t.project, (brief.project_types || []).join(', '));
+			/* Project types are stored by their English names; a Swedish visitor sees the Swedish ones. */
+			var names = (brief.project_types || []).map(function (name) {
+				return lang === 'sv' && config.sv && config.sv[name] ? config.sv[name] : name;
+			});
+			add(t.project, names.join(', '));
 			add(t.goal, brief.goal);
 			add(t.scope, brief.scope || []);
 			add(t.timeline, brief.timeline);
@@ -591,7 +600,6 @@
 			briefTitle.textContent = finished ? t.brief_ready : t.brief;
 			var sending = finished || !contact.hidden;
 			briefBox.hidden = !rows.children.length || (narrow.matches && !sending);
-			skipBtn.hidden = sending || !messages.length;
 		}
 
 		function openContact(focus) {

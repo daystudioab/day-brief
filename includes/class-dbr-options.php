@@ -21,15 +21,15 @@ class Options {
 			'model'        => 'claude-haiku-5-5',
 			'notify_email' => get_option( 'admin_email' ),
 			'studio'       => 'DAY Studio, a small independent design studio in Sweden',
-			// One service per line: Name | what it covers | budget range (optional).
+			// One service per line: Name | what it covers | budget range (optional) | Swedish name (optional).
 			'services'     => implode(
 				"\n",
 				array(
-					'Brand identity | Logo, visual identity, guidelines |',
-					'Art direction | Look and feel for campaigns, imagery and content |',
-					'Website | Design and build of a marketing or company website |',
-					'E-commerce | Online store design and build, for example on Shopify |',
-					'AI | Creative workflows, brand-trained agents, design automation, SEO and AI search |',
+					'Brand identity | Logo, visual identity, guidelines | | Varumärkesidentitet',
+					'Art direction | Look and feel for campaigns, imagery and content | | Art direction',
+					'Website | Design and build of a marketing or company website | | Webbplats',
+					'E-commerce | Online store design and build, for example on Shopify | | E-handel',
+					'AI | Creative workflows, brand-trained agents, design automation, SEO and AI search | | AI',
 				)
 			),
 			'per_hour'     => 40,
@@ -81,7 +81,36 @@ class Options {
 				'name'   => sanitize_text_field( $parts[0] ),
 				'about'  => isset( $parts[1] ) ? sanitize_text_field( $parts[1] ) : '',
 				'budget' => isset( $parts[2] ) ? sanitize_text_field( $parts[2] ) : '',
+				'sv'     => isset( $parts[3] ) ? sanitize_text_field( $parts[3] ) : '',
 			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Swedish names of the services, for the brief shown to a Swedish visitor.
+	 * A line without a Swedish name falls back to a built-in translation of the
+	 * standard services, and after that to the name as it is.
+	 *
+	 * @return array Name => Swedish name.
+	 */
+	public static function swedish_names() {
+		$known = array(
+			'brand identity' => 'Varumärkesidentitet',
+			'art direction'  => 'Art direction',
+			'website'        => 'Webbplats',
+			'websites'       => 'Webbplats',
+			'e-commerce'     => 'E-handel',
+			'ai'             => 'AI',
+		);
+		$out   = array();
+		foreach ( self::services() as $service ) {
+			$key = strtolower( $service['name'] );
+			if ( '' !== $service['sv'] ) {
+				$out[ $service['name'] ] = $service['sv'];
+			} elseif ( isset( $known[ $key ] ) ) {
+				$out[ $service['name'] ] = $known[ $key ];
+			}
 		}
 		return $out;
 	}

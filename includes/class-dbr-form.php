@@ -64,6 +64,7 @@ class Form {
 			'ai'   => Options::ai_enabled(),
 			'lang' => $lang,
 			'mix'  => ! isset( $args['mix'] ) || (bool) $args['mix'],
+			'sv'   => (object) Options::swedish_names(),
 			'ph'   => array(
 				'en' => $en,
 				'sv' => $sv,
@@ -95,7 +96,7 @@ class Form {
 						</form>
 
 						<p class="dbr__status" role="status" aria-live="polite"></p>
-						<button type="button" class="dbr__text-btn dbr__skip" hidden></button>
+						<button type="button" class="dbr__text-btn dbr__skip" hidden></button><?php // Kept hidden: reserved for a later "send now" option. ?>
 
 						<form class="dbr__contact" hidden novalidate>
 							<div class="dbr__pair">

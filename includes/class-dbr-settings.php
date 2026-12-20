@@ -110,7 +110,8 @@ class Settings {
 						<th scope="row"><label for="dbr-services">Tjänster och budget</label></th>
 						<td>
 							<textarea id="dbr-services" name="<?php echo esc_attr( $name ); ?>[services]" rows="8" class="large-text code"><?php echo esc_textarea( $o['services'] ); ?></textarea>
-							<p class="description">En tjänst per rad: <code>Namn | vad den omfattar | budgetintervall</code>. Budgeten är valfri, till exempel <code>Website | Design and build | €8,000–20,000</code>.</p>
+							<p class="description">En tjänst per rad: <code>Namn | vad den omfattar | budgetintervall | svenskt namn</code>. Budget och svenskt namn är valfria, till exempel <code>Website | Design and build | €8,000–20,000 | Webbplats</code>.</p>
+							<p class="description">Det svenska namnet visas i briefen när besökaren skriver på svenska. Standardtjänsterna har svenska namn även om fältet är tomt.</p>
 							<p class="description">Står det intervall här föreslår agenten dem som svarsalternativ. Annars frågar den öppet efter budget. Agenten hittar aldrig på egna belopp: budgeten i briefen är antingen ett intervall härifrån eller besökarens egna siffror.</p>
 						</td>
 					</tr>
@@ -119,7 +120,7 @@ class Settings {
 						<td>
 							<label>AI-svar per besökare och timme <input type="number" min="1" max="500" name="<?php echo esc_attr( $name ); ?>[per_hour]" value="<?php echo esc_attr( $o['per_hour'] ); ?>" class="small-text"></label><br>
 							<label>AI-svar totalt per dygn <input type="number" min="1" max="20000" name="<?php echo esc_attr( $name ); ?>[per_day]" value="<?php echo esc_attr( $o['per_day'] ); ?>" class="small-text"></label>
-							<p class="description">Ett samtal är högst sex AI-svar. Dygnsgränsen sätter ett tak för kostnaden.</p>
+							<p class="description">Ett samtal är högst åtta AI-svar. Dygnsgränsen sätter ett tak för kostnaden.</p>
 						</td>
 					</tr>
 				</table>

@@ -338,9 +338,20 @@
 	color: #B4442F;
 }
 
-.dbr__status.is-thinking::after {
-	content: "";
-	animation: dbr-dots 1.2s steps(4, end) infinite;
+/* While the agent works, only the icon moves. The word stays available to screen readers. */
+.dbr__status.is-thinking {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px !important;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.dbr__multi {
+	align-self: center;
+	margin-left: 4px !important;
 }
 
 @keyframes dbr-dots {
@@ -587,7 +598,6 @@
 		animation: none;
 	}
 
-	.dbr__status.is-thinking::after,
 	.dbr .dbr__btn.is-busy::after {
 		content: "...";
 		animation: none;

@@ -6,7 +6,7 @@ En ruta med en AI-agent för projektförfrågningar, för WordPress och Elemento
 - Rutan har en AI-ikon och växlande platshållartexter som du själv bestämmer.
 - Rutan har fast storlek. Till vänster står bara den aktuella frågan med svarsalternativ. Briefen byggs i en egen kolumn till höger (på mobil visas den när det är dags att skicka).
 - Svaren strömmas: frågan börjar synas medan resten av svaret räknas fram.
-- Ett samtal är högst sex frågor. Besökaren kan när som helst välja att skicka briefen som den är.
+- Ett samtal är högst åtta frågor.
 
 Byggt för studioday.se. Rutan ärver sidans typsnitt.
 
@@ -39,10 +39,10 @@ Utan nyckel fungerar rutan som ett vanligt formulär: besökaren skriver, lämna
 Under inställningarna står en tjänst per rad:
 
 ```
-Namn | vad den omfattar | budgetintervall
+Namn | vad den omfattar | budgetintervall | svenskt namn
 ```
 
-Budgeten är valfri. Exempel: `Website | Design and build of a company website | €8,000–20,000`.
+Budget och svenskt namn är valfria. Exempel: `Website | Design and build of a company website | €8,000–20,000 | Webbplats`. Det svenska namnet visas i briefen när besökaren skriver på svenska. Standardtjänsterna har svenska namn även om fältet är tomt.
 
 - Står det intervall här föreslår agenten dem som svarsalternativ när den frågar om budget. Annars frågar den öppet.
 - Agenten nämner aldrig egna priser. Budgeten i briefen är antingen ett intervall från listan eller besökarens egna siffror. Servern kastar alla andra belopp.
@@ -59,7 +59,7 @@ Inställningssidan visar hur lång tid det senaste svaret tog: tiden till de fö
 
 ## Skydd mot missbruk
 
-- Första meddelandet får vara högst 1 500 tecken och varje svar högst 600. Ett samtal är högst sex AI-svar.
+- Första meddelandet får vara högst 1 500 tecken och varje svar högst 600. Ett samtal är högst åtta AI-svar.
 - Gräns per besökare och timme (standard 40 AI-svar) och totalt per dygn (standard 600). Dygnsgränsen sätter ett tak för kostnaden.
 - Ett dolt fält och en tidsstämpel stoppar enkla robotar.
 - Texten från besökaren behandlas som data. Instruktioner i den följs inte.
@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.7** – Projekttyperna i briefen visas på svenska när besökaren skriver på svenska. Agenten kan inte längre avsluta med en fråga som inte går att besvara. Flerval markeras med "Välj ett eller flera". Texten "Tänker" och länken "Skicka som den är" är borta. Upp till åtta frågor per samtal.
 - **0.4.6** – Bättre svenska och kortare frågor från agenten: en fråga i taget, utan förklaringar.
 - **0.4.5** – Tidigare frågor och svar visas inte längre i rutan, briefen är kortare och ramen byter inte färg när rutan är aktiv.
 - **0.4.4** – Sök efter uppdatering hittar en ny version direkt efter att den lagts upp, utan fem minuters fördröjning.
