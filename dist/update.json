@@ -1,11 +1,11 @@
 {
-  "version": "0.4.14",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.14.zip",
-  "sha256": "f8543cc3db9839ae9a7768d2ccbaa3dfbdd36274589cf6784b83cde6ebf0448b",
+  "version": "0.4.15",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.15.zip",
+  "sha256": "f7653fd56194ee9656997461f22379a607d5599d503aa015bf424a9c3e6063c4",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Inloggade administratörer omfattas inte av gränsen per besökare och timme"
+    "Den växlande texten och pilen har samma grå som övrig dämpad text"
   ]
 }

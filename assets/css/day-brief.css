@@ -253,7 +253,7 @@
 	line-height: 1.25;
 	white-space: nowrap;
 	text-overflow: ellipsis;
-	opacity: 0.6;
+	opacity: 1;
 	pointer-events: none;
 	transition: opacity 0.25s ease, transform 0.25s ease;
 }
@@ -274,21 +274,22 @@
 	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
-	color: var(--dbr-ink);
+	color: var(--dbr-muted);
 	font: inherit;
 	cursor: pointer;
-	opacity: 0.25;
-	transition: opacity 0.15s ease;
+	transition: color 0.15s ease;
 }
 
 .dbr .dbr__go:hover,
 .dbr .dbr__go:focus {
 	background: transparent;
-	color: var(--dbr-ink);
+	color: var(--dbr-muted);
 }
 
-.dbr__ask.has-text .dbr__go {
-	opacity: 1;
+.dbr .dbr__ask.has-text .dbr__go,
+.dbr .dbr__ask.has-text .dbr__go:hover,
+.dbr .dbr__ask.has-text .dbr__go:focus {
+	color: var(--dbr-ink);
 }
 
 /* A short countdown before picked options are sent by themselves. */
