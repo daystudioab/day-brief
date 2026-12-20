@@ -1,12 +1,13 @@
 {
-  "version": "0.4.26",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.26.zip",
-  "sha256": "09f7a5dfe3dd6d8ef4df977492088ef6161b3111810e0a4e195d020947f57f40",
+  "version": "0.4.27",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.27.zip",
+  "sha256": "6262bfb22ba7109f3bedaeb936376c8d51f925d8450840f2a57c17ff0bc7a3d4",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Agenten får aldrig fråga efter namn, e-post eller telefon",
-    "Det skickade svaret står kvar i fältet medan agenten arbetar"
+    "Alternativ som utesluter varandra går inte längre att kombinera",
+    "Vet inte än är alltid ett eget svar",
+    "Ljusare fokusram på knapparna"
   ]
 }

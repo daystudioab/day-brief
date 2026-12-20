@@ -473,7 +473,7 @@ class Api {
 				'- Ask about one thing at a time. Do not join two questions with "and".',
 				'- Ask about what is missing and matters most for a quote, in roughly this order: what they need and why, the scope or features, the deadline, the budget. Skip anything they already answered.',
 				'- Scope: suggest concrete features or deliverables that fit their project as suggestions, and set multi to true so they can pick several.',
-				'- multi is true whenever the visitor may reasonably want more than one of the suggestions: features, deliverables, pages, channels, languages, markets, materials. multi is false when only one can be true: a deadline, a budget, a yes or no, a size or a number.',
+				'- multi is true only when every suggestion can be combined with every other one: features, deliverables, pages, channels, languages, markets, materials. multi is false when the suggestions are alternatives to each other: a yes or a no, "only X" against "X and more", a deadline, a budget, a size, a number, a level. Never mix the two kinds in one list: write the suggestions so that they are either all combinable or all alternatives.',
 				'- suggestions: two to five short answer options for your question, each at most five words, in that language. Use an empty list when options would not help.',
 				$budget_rule,
 				'- project_types are fixed labels: copy the service names above exactly.' . ( $sv ? ' Every other field of the brief is in Swedish, with no English words ("Webbutik", not "Online store").' : '' ),
@@ -650,6 +650,20 @@ class Api {
 		return preg_replace( '/[^\p{L}\p{N}]+/u', '', $text );
 	}
 
+	/**
+	 * True when the suggestions are alternatives to each other, so only one can be picked:
+	 * a yes or a no, "only X" against "X and more". An "I don't know" option does not count,
+	 * since the box treats that one as a choice of its own.
+	 */
+	private static function alternatives( $suggestions ) {
+		foreach ( (array) $suggestions as $label ) {
+			if ( preg_match( '/^\s*(ja|nej|yes|no|bara|endast|enbart|only|just|b[åa]de|both|allt|alla|everything|all of|hela|inget|ingen|inga|none|nothing)\b/iu', (string) $label ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	/** True when a message asks the visitor for contact details. */
 	private static function asks_contact( $message ) {
 		if ( self::closing( 'sv' ) === $message || self::closing( 'en' ) === $message ) {
@@ -703,11 +717,12 @@ class Api {
 			// The ending is always the same sentence, so it can never be a question without a place to answer.
 			$message = self::closing( $lang );
 		}
+		$suggestions = $done ? array() : self::text_list( isset( $input['suggestions'] ) ? $input['suggestions'] : array(), 6, 60 );
 		return array(
 			'lang'        => $lang,
 			'message'     => $message,
-			'suggestions' => $done ? array() : self::text_list( isset( $input['suggestions'] ) ? $input['suggestions'] : array(), 6, 60 ),
-			'multi'       => ! empty( $input['multi'] ),
+			'suggestions' => $suggestions,
+			'multi'       => ! empty( $input['multi'] ) && ! $done && ! self::alternatives( $suggestions ),
 			'brief'       => self::clean_brief( isset( $input['brief'] ) ? $input['brief'] : array(), $messages ),
 			'done'        => $done,
 		);

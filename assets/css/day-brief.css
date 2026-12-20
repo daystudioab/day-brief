@@ -363,8 +363,8 @@
 .dbr .dbr__chip:focus-visible,
 .dbr .dbr__btn:focus-visible,
 .dbr .dbr__text-btn:focus-visible {
-	outline: 2px solid var(--dbr-ink);
-	outline-offset: 4px;
+	outline: 1px solid var(--dbr-muted);
+	outline-offset: 3px;
 }
 
 /* Small texts. */

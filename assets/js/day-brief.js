@@ -6,6 +6,7 @@
 	var MAX_REPLY = 600;
 	var TOKEN_MIN_AGE = 2200; // The server rejects tokens younger than two seconds.
 	var ROTATE_MS = 3400;
+	var UNSURE = /^\s*(vet (inte|ej)|inte s[äa]ker|os[äa]ker|ingen aning|not sure|unsure|(i )?don'?t know|no idea)/i;
 	var TYPE_MS = 46;   // Per letter when writing a prompt.
 	var ERASE_MS = 20;  // Per letter when erasing it.
 	var HOLD_MS = 2200; // How long a finished prompt stands.
@@ -632,14 +633,15 @@
 			(list || []).forEach(function (label) {
 				var chip = el('button', 'dbr__chip', label);
 				chip.type = 'button';
-				if (multi) {
+				if (multi && !UNSURE.test(label)) {
 					chip.setAttribute('aria-pressed', 'false');
 				}
 				chip.addEventListener('click', function (event) {
 					if (busy) {
 						return;
 					}
-					if (!multi) {
+					/* "I don't know" is never one of several: it is an answer of its own, also in a multi list. */
+					if (!multi || UNSURE.test(label)) {
 						input.value = label;
 						submitAnswer();
 						return;
