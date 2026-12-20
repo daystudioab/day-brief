@@ -1,13 +1,12 @@
 {
-  "version": "0.4.3",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.3.zip",
-  "sha256": "84effee62147d8b6a7cf97922ef64009b669aa8cb7b0a59c1c0c4ba87f4d4c97",
+  "version": "0.4.4",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.4.zip",
+  "sha256": "1bc1418d1fde162f9b8858bfe897299242cd194800365d761b30c7d2c77be411",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Ett klick på ett svarsalternativ går vidare direkt",
-    "Där flera val kan gälla skickas de av sig själva en kort stund efter sista klicket",
-    "Agenten tillåter flera val bara för funktioner, inte för deadline eller budget"
+    "Sök efter uppdatering hittar en ny version direkt efter att den lagts upp",
+    "Ett klick på ett svarsalternativ går vidare direkt"
   ]
 }

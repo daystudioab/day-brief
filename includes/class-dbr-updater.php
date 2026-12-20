@@ -21,6 +21,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Updater {
 
 	const META    = 'https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/update.json';
+	// GitHub's file server keeps a file for up to five minutes. The API answers with the latest commit at once.
+	const META_NOW = 'https://api.github.com/repos/daystudioab/day-brief/contents/dist/update.json?ref=main';
 	const HOME    = 'https://github.com/daystudioab/day-brief';
 	const SLUG    = 'day-brief';
 	const CACHE   = 'day_brief_update';
@@ -67,22 +69,37 @@ class Updater {
 		if ( ! $fresh && false !== $cached ) {
 			return is_array( $cached ) ? $cached : null;
 		}
-		$info     = null;
-		$response = wp_remote_get(
-			self::META,
-			array(
-				'timeout' => 10,
-				'headers' => array( 'Accept' => 'application/json' ),
-			)
-		);
-		if ( ! is_wp_error( $response ) && 200 === (int) wp_remote_retrieve_response_code( $response ) ) {
-			$data = json_decode( wp_remote_retrieve_body( $response ), true );
-			if ( is_array( $data ) && self::valid( $data ) ) {
-				$info = $data;
-			}
+		$info = null;
+		if ( $fresh ) {
+			$info = self::read( self::META_NOW, 'application/vnd.github.raw+json' );
+		}
+		if ( ! $info ) {
+			$info = self::read( $fresh ? add_query_arg( 't', time(), self::META ) : self::META, 'application/json' );
 		}
 		set_site_transient( self::CACHE, $info ? $info : 'none', $info ? 6 * HOUR_IN_SECONDS : HOUR_IN_SECONDS );
 		return $info;
+	}
+
+	/**
+	 * Fetch and check one copy of the version file.
+	 *
+	 * @param string $url    Address of update.json.
+	 * @param string $accept Accept header.
+	 * @return array|null
+	 */
+	private static function read( $url, $accept ) {
+		$response = wp_remote_get(
+			$url,
+			array(
+				'timeout' => 10,
+				'headers' => array( 'Accept' => $accept ),
+			)
+		);
+		if ( is_wp_error( $response ) || 200 !== (int) wp_remote_retrieve_response_code( $response ) ) {
+			return null;
+		}
+		$data = json_decode( wp_remote_retrieve_body( $response ), true );
+		return is_array( $data ) && self::valid( $data ) ? $data : null;
 	}
 
 	private static function valid( array $data ) {

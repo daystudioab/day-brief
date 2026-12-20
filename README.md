@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.4** – Sök efter uppdatering hittar en ny version direkt efter att den lagts upp, utan fem minuters fördröjning.
 - **0.4.3** – Ett klick på ett svarsalternativ går vidare direkt. Där flera val kan gälla skickas de av sig själva en kort stund efter sista klicket.
 - **0.4.2** – De växlande texterna i rutan visas varannan på engelska och varannan på svenska (går att stänga av).
 - **0.4.1** – Gränsen per besökare räknas rätt (fast timme, 40 svar), gamla sparade gränser från 0.1 ersätts, tydligare text när gränsen nås och engelska som förvalt språk i widgeten.
