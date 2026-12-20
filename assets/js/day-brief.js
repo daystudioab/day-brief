@@ -609,7 +609,7 @@
 
 		/* The question while it is still arriving: no animation restarts, the frame follows along. */
 		function streamQuestion(text) {
-			if (question.hidden) {
+			if (question.hidden || question.classList.contains('is-out')) {
 				showQuestion(text);
 			} else {
 				question.textContent = text;
@@ -618,6 +618,7 @@
 		}
 
 		function showQuestion(text) {
+			question.classList.remove('is-out');
 			question.textContent = text;
 			question.hidden = !text;
 			if (text && !reduce) {
@@ -627,12 +628,38 @@
 			}
 		}
 
+		var chipTimer = 0;
+
+		/* When an answer is sent, the options that were not picked fade away and the picked ones stay a moment. */
+		function leaveChips() {
+			chips.classList.add('is-leaving');
+		}
+
+		/* When the next words arrive, what is left of the old options fades out and is removed. */
+		function dropChips() {
+			if (chips.hidden || !chips.children.length) {
+				return;
+			}
+			clearTimeout(chipTimer);
+			if (reduce) {
+				showChips([], false);
+				return;
+			}
+			chips.classList.add('is-gone');
+			chipTimer = setTimeout(function () {
+				showChips([], false);
+			}, 130);
+		}
+
 		function showChips(list, multi) {
+			clearTimeout(chipTimer);
+			chips.classList.remove('is-leaving', 'is-gone');
 			chips.textContent = '';
 			picked = [];
-			(list || []).forEach(function (label) {
+			(list || []).forEach(function (label, index) {
 				var chip = el('button', 'dbr__chip', label);
 				chip.type = 'button';
+				chip.style.setProperty('--i', String(index));
 				if (multi && !UNSURE.test(label)) {
 					chip.setAttribute('aria-pressed', 'false');
 				}
@@ -642,6 +669,13 @@
 					}
 					/* "I don't know" is never one of several: it is an answer of its own, also in a multi list. */
 					if (!multi || UNSURE.test(label)) {
+						Array.prototype.forEach.call(chips.querySelectorAll('.dbr__chip'), function (other) {
+							if (other.hasAttribute('aria-pressed')) {
+								other.setAttribute('aria-pressed', 'false');
+							}
+							other.classList.remove('is-picked');
+						});
+						chip.classList.add('is-picked');
 						input.value = label;
 						submitAnswer();
 						return;
@@ -678,14 +712,20 @@
 			chips.hidden = !chips.children.length;
 		}
 
+		var briefSeen = {};
+
 		function renderBrief() {
 			rows.textContent = '';
-			var add = function (label, value) {
+			var add = function (key, label, value) {
 				if (!value || (Array.isArray(value) && !value.length)) {
 					return;
 				}
-				rows.appendChild(el('dt', 'dbr__dt', label));
-				var dd = el('dd', 'dbr__dd');
+				/* A row that is new, or has changed, is marked for a moment so the eye finds it. */
+				var mark = JSON.stringify(value);
+				var fresh = !reduce && briefSeen[key] !== mark;
+				briefSeen[key] = mark;
+				rows.appendChild(el('dt', 'dbr__dt' + (fresh ? ' is-new' : ''), label));
+				var dd = el('dd', 'dbr__dd' + (fresh ? ' is-new' : ''));
 				if (Array.isArray(value)) {
 					var list = el('ul', 'dbr__list');
 					value.forEach(function (item) {
@@ -701,11 +741,11 @@
 			var names = (brief.project_types || []).map(function (name) {
 				return lang === 'sv' && config.sv && config.sv[name] ? config.sv[name] : name;
 			});
-			add(t.project, names.join(', '));
-			add(t.goal, brief.goal);
-			add(t.scope, brief.scope || []);
-			add(t.timeline, brief.timeline);
-			add(t.budget, brief.budget);
+			add('project', t.project, names.join(', '));
+			add('goal', t.goal, brief.goal);
+			add('scope', t.scope, brief.scope || []);
+			add('timeline', t.timeline, brief.timeline);
+			add('budget', t.budget, brief.budget);
 			briefTitle.textContent = finished ? t.brief_ready : t.brief;
 			var sending = finished;
 			briefBox.hidden = !rows.children.length || (narrow.matches && !sending);
@@ -830,7 +870,9 @@
 			}
 
 			/* The answer stays in the field, dimmed, until the agent's next words arrive: no empty prompt in between. */
-			input.value = text;
+			/* An answer picked from the options is already shown by the options that stay; only a typed one is repeated. */
+			var fromOptions = !!chips.querySelector('.dbr__chip.is-picked, .dbr__chip[aria-pressed="true"]');
+			input.value = fromOptions ? '' : text;
 			ask.classList.add('is-sent');
 			grow();
 			syncPlaceholder();
@@ -844,10 +886,13 @@
 				input.value = '';
 				grow();
 				syncPlaceholder();
+				dropChips();
 			}
 
-			showChips([], false);
-			showQuestion('');
+			leaveChips();
+			if (!question.hidden) {
+				question.classList.add('is-out');
+			}
 			setBusy(true);
 			stick();
 			askAgent(function (words) {
@@ -872,7 +917,7 @@
 						finish();
 						return;
 					}
-					if (question.hidden) {
+					if (question.hidden || question.classList.contains('is-out')) {
 						showQuestion(step.message);
 					} else {
 						question.textContent = step.message;
@@ -890,7 +935,25 @@
 						log.removeChild(log.lastChild);
 						log.hidden = !log.children.length;
 					}
-					showQuestion(asked);
+					/* The question and its options come back as they were. */
+					question.classList.remove('is-out');
+					question.textContent = asked;
+					question.hidden = !asked;
+					clearTimeout(chipTimer);
+					chips.classList.remove('is-leaving', 'is-gone');
+					picked = [];
+					Array.prototype.forEach.call(chips.querySelectorAll('.dbr__chip'), function (chip) {
+						chip.classList.remove('is-picked');
+						if (chip.hasAttribute('aria-pressed')) {
+							chip.setAttribute('aria-pressed', 'false');
+						}
+					});
+					Array.prototype.forEach.call(chips.querySelectorAll('.dbr__next'), function (node) {
+						node.hidden = true;
+					});
+					Array.prototype.forEach.call(chips.querySelectorAll('.dbr__multi'), function (node) {
+						node.hidden = false;
+					});
 					cleared = true;
 					ask.classList.remove('is-sent');
 					input.value = text;
