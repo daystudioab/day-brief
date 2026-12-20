@@ -32,7 +32,8 @@
 			ai_note: 'An AI agent asks the questions. Your name and email are never sent to it.',
 			err_short: 'Write a few words about the project first.',
 			err_contact: 'Add your name and a valid email.',
-			err_limit: 'That was a lot of questions. You can send what you have, or try again in a while.',
+			err_limit: 'Too many requests right now. Try again in a while.',
+			err_limit_send: 'Too many requests right now. You can send what you have, or try again in a while.',
 			err_generic: 'The agent did not answer. Try again, or send what you have.',
 			err_send: 'Something went wrong. Please email us instead.'
 		},
@@ -60,7 +61,8 @@
 			ai_note: 'En AI-agent ställer frågorna. Ditt namn och din e-post skickas aldrig till den.',
 			err_short: 'Skriv några ord om projektet först.',
 			err_contact: 'Fyll i namn och en giltig e-postadress.',
-			err_limit: 'Det blev många frågor. Skicka det du har, eller försök igen om en stund.',
+			err_limit: 'För många förfrågningar just nu. Försök igen om en stund.',
+			err_limit_send: 'För många förfrågningar just nu. Skicka det du har, eller försök igen om en stund.',
 			err_generic: 'Agenten svarade inte. Försök igen, eller skicka det du har.',
 			err_send: 'Något gick fel. Mejla oss gärna i stället.'
 		}
@@ -670,7 +672,7 @@
 					input.value = text;
 					grow();
 					syncPlaceholder();
-					say(res && res.status === 429 ? t.err_limit : t.err_generic, true);
+					say(res && res.status === 429 ? (messages.length ? t.err_limit_send : t.err_limit) : t.err_generic, true);
 					if (messages.length) {
 						openContact(false);
 					} else {

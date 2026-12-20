@@ -54,11 +54,11 @@ class Widget extends Widget_Base {
 			array(
 				'label'       => 'Språk före första svaret',
 				'type'        => Controls_Manager::SELECT,
-				'default'     => '',
+				'default'     => 'en',
 				'options'     => array(
-					''   => 'Följ sidans språk',
 					'en' => 'Engelska',
 					'sv' => 'Svenska',
+					''   => 'Följ sidans språk',
 				),
 				'description' => 'Efter första meddelandet följer agenten besökarens språk.',
 			)
@@ -153,7 +153,7 @@ class Widget extends Widget_Base {
 		$settings = $this->get_settings_for_display();
 		echo Form::render( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in Form::render().
 			array(
-				'lang'            => isset( $settings['lang'] ) ? $settings['lang'] : '',
+				'lang'            => isset( $settings['lang'] ) ? $settings['lang'] : 'en',
 				'placeholders_en' => isset( $settings['placeholders_en'] ) ? $settings['placeholders_en'] : '',
 				'placeholders_sv' => isset( $settings['placeholders_sv'] ) ? $settings['placeholders_sv'] : '',
 			)

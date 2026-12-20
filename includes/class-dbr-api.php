@@ -78,15 +78,25 @@ class Api {
 	}
 
 	/**
-	 * Count one request per visitor per hour. Returns false when over the limit.
+	 * Count one request per visitor in a fixed window of one hour. Returns false
+	 * when over the limit. The window starts at the first request and is not
+	 * extended by later ones.
 	 */
 	private static function allow( $bucket, $limit ) {
 		$key   = self::visitor_key( $bucket );
-		$count = (int) get_transient( $key );
-		if ( $count >= $limit ) {
+		$state = get_transient( $key );
+		$now   = time();
+		if ( ! is_array( $state ) || empty( $state['start'] ) || $now - (int) $state['start'] >= HOUR_IN_SECONDS ) {
+			$state = array(
+				'count' => 0,
+				'start' => $now,
+			);
+		}
+		if ( (int) $state['count'] >= $limit ) {
 			return false;
 		}
-		set_transient( $key, $count + 1, HOUR_IN_SECONDS );
+		$state['count'] = (int) $state['count'] + 1;
+		set_transient( $key, $state, max( 1, HOUR_IN_SECONDS - ( $now - (int) $state['start'] ) ) );
 		return true;
 	}
 
@@ -184,7 +194,7 @@ class Api {
 		if ( self::visitor_turns( $messages ) > self::MAX_TURNS ) {
 			return new WP_Error( 'dbr_done', 'The conversation is complete.', array( 'status' => 400 ) );
 		}
-		if ( ! self::allow( 'turn', (int) Options::get( 'per_hour' ) ) || ! self::allow_today() ) {
+		if ( ! self::allow( 'ask', (int) Options::get( 'per_hour' ) ) || ! self::allow_today() ) {
 			return new WP_Error( 'dbr_limit', 'Too many requests.', array( 'status' => 429 ) );
 		}
 

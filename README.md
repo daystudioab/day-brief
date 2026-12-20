@@ -95,6 +95,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.1** – Gränsen per besökare räknas rätt (fast timme, 40 svar), gamla sparade gränser från 0.1 ersätts, tydligare text när gränsen nås och engelska som förvalt språk i widgeten.
 - **0.4.0** – Fast rektangulär ruta där äldre frågor och svar tonas bort i överkant, briefen i egen kolumn, strömmande svar och tidmätning på inställningssidan.
 - **0.3.0** – Uppdateringar från GitHub, med länken Sök efter uppdatering i tilläggslistan.
 - **0.2.0** – Ombyggd till en agent: en tom ruta, följdfrågor med svarsalternativ, brief som byggs under samtalet, svenska och engelska.

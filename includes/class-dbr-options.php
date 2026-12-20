@@ -39,7 +39,12 @@ class Options {
 
 	public static function all() {
 		$saved = get_option( self::KEY, array() );
-		return wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		$saved = is_array( $saved ) ? $saved : array();
+		// Version 0.1 saved limits meant for one draft per visit. A conversation needs more.
+		if ( isset( $saved['per_hour'], $saved['per_day'] ) && 6 === (int) $saved['per_hour'] && 150 === (int) $saved['per_day'] ) {
+			unset( $saved['per_hour'], $saved['per_day'] );
+		}
+		return wp_parse_args( $saved, self::defaults() );
 	}
 
 	public static function get( $name ) {
