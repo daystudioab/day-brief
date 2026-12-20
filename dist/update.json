@@ -1,11 +1,11 @@
 {
-  "version": "0.4.10",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.10.zip",
-  "sha256": "c460b59027dda8a4174a6045ef34de4f0c437bc3aa3abafbb0ddb5d64e3472a5",
+  "version": "0.4.11",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.11.zip",
+  "sha256": "f088e93e05c006ece75a7a01a132471af5cb2ad4cf78d45a171e2e89ab0d7050",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Budgetfrågan lyder Ungefär vilken budget har ni (i kronor)?"
+    "På engelska frågar agenten efter budget i euro"
   ]
 }

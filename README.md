@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.11** – På engelska frågar agenten efter budget i euro: "Roughly what budget do you have (in euros)?".
 - **0.4.10** – Budgetfrågan lyder "Ungefär vilken budget har ni (i kronor)?".
 - **0.4.9** – Namn och e-post ställs som två frågor i rutan ("Ditt namn?", "Din e-post?") i stället för ett formulär, följt av en bekräftelse.
 - **0.4.8** – Servern avgör språket utifrån vad besökaren skriver, så engelska frågor får engelska svar. Flerval skickas med knappen Fortsätt i stället för efter en paus.
