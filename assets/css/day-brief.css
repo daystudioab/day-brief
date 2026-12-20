@@ -134,10 +134,9 @@
 .dbr .dbr__chip {
 	margin: 0;
 	padding: 0.45em 0.95em 0.5em;
-	border: 0;
+	border: 1px solid var(--dbr-line);
 	border-radius: 0;
-	background: rgba(62, 61, 57, 0.07);
-	background: color-mix(in srgb, var(--dbr-ink) 7%, transparent);
+	background: transparent;
 	box-shadow: none;
 	color: var(--dbr-ink);
 	font: inherit;
@@ -152,18 +151,19 @@
 
 .dbr .dbr__chip:hover,
 .dbr .dbr__chip:focus {
-	border: 0;
-	background: rgba(62, 61, 57, 0.14);
-	background: color-mix(in srgb, var(--dbr-ink) 14%, transparent);
+	border: 1px solid var(--dbr-line);
+	background: rgba(62, 61, 57, 0.05);
+	background: color-mix(in srgb, var(--dbr-ink) 5%, transparent);
 	color: var(--dbr-ink);
 }
 
 .dbr .dbr__chip[aria-pressed="true"],
 .dbr .dbr__chip[aria-pressed="true"]:hover,
 .dbr .dbr__chip[aria-pressed="true"]:focus {
-	border: 0;
-	background: var(--dbr-ink);
-	color: #fff;
+	border: 1px solid var(--dbr-line);
+	background: rgba(62, 61, 57, 0.13);
+	background: color-mix(in srgb, var(--dbr-ink) 13%, transparent);
+	color: var(--dbr-ink);
 }
 
 .dbr .dbr__chip[disabled] {
@@ -364,6 +364,7 @@
 .dbr .dbr__chip.dbr__next:focus {
 	padding-left: 0.5em;
 	padding-right: 0.5em;
+	border-color: transparent;
 	background: transparent;
 	color: var(--dbr-ink);
 }

@@ -1,11 +1,12 @@
 {
-  "version": "0.4.16",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.16.zip",
-  "sha256": "ea142b64d028fb7b6c36a11975aab1e96876611cfb39d2763324bc8d28efb8da",
+  "version": "0.4.17",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.17.zip",
+  "sha256": "2d73082d3c33108e86b6d871fc475aab94e5563f1da9b9416dadadc8d48c501c",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Svarsalternativen har raka hörn och ingen ram, bara en bakgrundston"
+    "Svarsalternativen har samma tunna ram som rutan och raka hörn",
+    "Valda alternativ markeras med en bakgrundston"
   ]
 }
