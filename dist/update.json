@@ -1,12 +1,13 @@
 {
-  "version": "0.4.2",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.2.zip",
-  "sha256": "9c83c18686ccf7ce95232c2747e8f5a833d49337347db06bce90508bb16b8e85",
+  "version": "0.4.3",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.3.zip",
+  "sha256": "84effee62147d8b6a7cf97922ef64009b669aa8cb7b0a59c1c0c4ba87f4d4c97",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "De växlande texterna i rutan visas varannan på engelska och varannan på svenska",
-    "Går att stänga av i widgeten"
+    "Ett klick på ett svarsalternativ går vidare direkt",
+    "Där flera val kan gälla skickas de av sig själva en kort stund efter sista klicket",
+    "Agenten tillåter flera val bara för funktioner, inte för deadline eller budget"
   ]
 }

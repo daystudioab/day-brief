@@ -290,6 +290,28 @@
 	opacity: 1;
 }
 
+/* A short countdown before picked options are sent by themselves. */
+.dbr__ask {
+	position: relative;
+}
+
+.dbr__ask.is-counting::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	bottom: -6px;
+	width: 100%;
+	height: 1px;
+	background: var(--dbr-ink);
+	transform-origin: left center;
+	animation: dbr-count 1.5s linear both;
+}
+
+@keyframes dbr-count {
+	from { transform: scaleX(0); }
+	to { transform: scaleX(1); }
+}
+
 .dbr .dbr__go:focus-visible,
 .dbr .dbr__chip:focus-visible,
 .dbr .dbr__btn:focus-visible,
@@ -565,6 +587,7 @@
 	.dbr__q.is-in,
 	.dbr__chips,
 	.dbr__brief,
+	.dbr__ask.is-counting::after,
 	.dbr.is-thinking .dbr__icon svg {
 		animation: none;
 	}

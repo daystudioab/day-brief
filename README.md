@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.3** – Ett klick på ett svarsalternativ går vidare direkt. Där flera val kan gälla skickas de av sig själva en kort stund efter sista klicket.
 - **0.4.2** – De växlande texterna i rutan visas varannan på engelska och varannan på svenska (går att stänga av).
 - **0.4.1** – Gränsen per besökare räknas rätt (fast timme, 40 svar), gamla sparade gränser från 0.1 ersätts, tydligare text när gränsen nås och engelska som förvalt språk i widgeten.
 - **0.4.0** – Fast rektangulär ruta där äldre frågor och svar tonas bort i överkant, briefen i egen kolumn, strömmande svar och tidmätning på inställningssidan.

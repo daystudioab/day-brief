@@ -6,6 +6,7 @@
 	var MAX_REPLY = 600;
 	var TOKEN_MIN_AGE = 2200; // The server rejects tokens younger than two seconds.
 	var ROTATE_MS = 3400;
+	var AUTO_SEND_MS = 1500; // After the last pick among several options.
 
 	var TEXTS = {
 		en: {
@@ -121,6 +122,7 @@
 		var finished = false;
 		var busy = false;
 		var picked = [];
+		var autoSend = null;
 		var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 		/* ---------------------------------------------------------------- */
@@ -274,6 +276,8 @@
 		}
 
 		input.addEventListener('input', function () {
+			clearTimeout(autoSend);
+			ask.classList.remove('is-counting');
 			grow();
 			syncPlaceholder();
 			if (input.value.trim().length) {
@@ -536,6 +540,8 @@
 					if (busy) {
 						return;
 					}
+					clearTimeout(autoSend);
+					ask.classList.remove('is-counting');
 					if (!multi) {
 						input.value = label;
 						submitAnswer();
@@ -551,9 +557,13 @@
 					input.value = picked.join(', ');
 					grow();
 					syncPlaceholder();
-					/* After a mouse or touch pick, Enter should send. Keyboard users stay on the options. */
-					if (event.detail > 0) {
-						input.focus();
+					/* Several picks are allowed here: a moment after the last one, it goes on by itself. */
+					if (picked.length) {
+						ask.classList.add('is-counting');
+						autoSend = setTimeout(function () {
+							ask.classList.remove('is-counting');
+							submitAnswer();
+						}, AUTO_SEND_MS);
 					}
 				});
 				chips.appendChild(chip);
@@ -616,6 +626,8 @@
 		}
 
 		function submitAnswer() {
+			clearTimeout(autoSend);
+			ask.classList.remove('is-counting');
 			if (busy || finished) {
 				return;
 			}

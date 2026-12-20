@@ -3,7 +3,7 @@
  * Plugin Name:       DAY Brief
  * Plugin URI:        https://github.com/daystudioab/day-brief
  * Description:       En ruta där besökaren beskriver sitt projekt. En AI-agent ställer följdfrågor, föreslår funktioner och bygger en brief, på svenska eller engelska.
- * Version:           0.4.2
+ * Version:           0.4.3
  * Author:            DAY Studio AB
  * Author URI:        https://studioday.se
  * Requires at least: 6.0
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DBR_VERSION', '0.4.2' );
+define( 'DBR_VERSION', '0.4.3' );
 define( 'DBR_FILE', __FILE__ );
 define( 'DBR_PATH', plugin_dir_path( __FILE__ ) );
 define( 'DBR_URL', plugin_dir_url( __FILE__ ) );

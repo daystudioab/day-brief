@@ -419,6 +419,7 @@ class Api {
 				'- message: at most two short sentences. One brief reaction to what they said when it helps, then exactly one question. No greetings, no praise, no sales language, no emoji.',
 				'- Ask about what is missing and matters most for a quote, in roughly this order: what they need and why, the scope or features, the deadline, the budget. Skip anything they already answered.',
 				'- Scope: suggest concrete features or deliverables that fit their project as suggestions, and set multi to true so they can pick several.',
+				'- multi is true only when several of the suggestions can apply at once, as with features. For a deadline, a budget, a yes or no, or any question with one answer, multi is false.',
 				'- suggestions: two to five short answer options for your question, each at most five words, in the visitor\'s language. Use an empty list when options would not help.',
 				$budget_rule,
 				'- Never state or estimate a price yourself, and never promise a delivery date. If asked, say the studio returns with a quote.',
