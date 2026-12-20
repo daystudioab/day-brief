@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.16** – Svarsalternativen har raka hörn och ingen ram, bara en bakgrundston.
 - **0.4.15** – Den växlande texten och pilen har samma grå som övrig dämpad text.
 - **0.4.14** – Inloggade administratörer omfattas inte av gränsen per besökare och timme, så att det går att testa fritt.
 - **0.4.12** – Rutan startar en rad hög och växer nedåt när besökaren börjar skriva (kan stängas av i widgeten med Starta låg). Texten under rutan är borta.

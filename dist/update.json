@@ -1,11 +1,11 @@
 {
-  "version": "0.4.15",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.15.zip",
-  "sha256": "f7653fd56194ee9656997461f22379a607d5599d503aa015bf424a9c3e6063c4",
+  "version": "0.4.16",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.16.zip",
+  "sha256": "ea142b64d028fb7b6c36a11975aab1e96876611cfb39d2763324bc8d28efb8da",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Den växlande texten och pilen har samma grå som övrig dämpad text"
+    "Svarsalternativen har raka hörn och ingen ram, bara en bakgrundston"
   ]
 }

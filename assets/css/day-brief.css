@@ -134,9 +134,10 @@
 .dbr .dbr__chip {
 	margin: 0;
 	padding: 0.45em 0.95em 0.5em;
-	border: 1px solid var(--dbr-line);
-	border-radius: 999px;
-	background: transparent;
+	border: 0;
+	border-radius: 0;
+	background: rgba(62, 61, 57, 0.07);
+	background: color-mix(in srgb, var(--dbr-ink) 7%, transparent);
 	box-shadow: none;
 	color: var(--dbr-ink);
 	font: inherit;
@@ -146,20 +147,21 @@
 	letter-spacing: 0;
 	text-transform: none;
 	cursor: pointer;
-	transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+	transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .dbr .dbr__chip:hover,
 .dbr .dbr__chip:focus {
-	border-color: var(--dbr-ink);
-	background: transparent;
+	border: 0;
+	background: rgba(62, 61, 57, 0.14);
+	background: color-mix(in srgb, var(--dbr-ink) 14%, transparent);
 	color: var(--dbr-ink);
 }
 
 .dbr .dbr__chip[aria-pressed="true"],
 .dbr .dbr__chip[aria-pressed="true"]:hover,
 .dbr .dbr__chip[aria-pressed="true"]:focus {
-	border-color: var(--dbr-ink);
+	border: 0;
 	background: var(--dbr-ink);
 	color: #fff;
 }
@@ -356,13 +358,19 @@
 	white-space: nowrap;
 }
 
+/* Not an option but the way on: plain text with an arrow, no fill. */
 .dbr .dbr__chip.dbr__next,
 .dbr .dbr__chip.dbr__next:hover,
 .dbr .dbr__chip.dbr__next:focus {
-	margin-left: 6px;
-	border-color: var(--dbr-ink);
+	padding-left: 0.5em;
+	padding-right: 0.5em;
 	background: transparent;
 	color: var(--dbr-ink);
+}
+
+.dbr .dbr__chip.dbr__next:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 
 .dbr__multi {
