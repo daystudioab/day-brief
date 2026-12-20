@@ -3,12 +3,13 @@
  * Plugin Name:       DAY Brief
  * Plugin URI:        https://github.com/daystudioab/day-brief
  * Description:       En ruta där besökaren beskriver sitt projekt. En AI-agent ställer följdfrågor, föreslår funktioner och bygger en brief, på svenska eller engelska.
- * Version:           0.2.0
+ * Version:           0.3.0
  * Author:            DAY Studio AB
  * Author URI:        https://studioday.se
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * License:           GPL-2.0-or-later
+ * Update URI:        https://github.com/daystudioab/day-brief
  * Text Domain:       day-brief
  */
 
@@ -16,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'DBR_VERSION', '0.2.0' );
+define( 'DBR_VERSION', '0.3.0' );
 define( 'DBR_FILE', __FILE__ );
 define( 'DBR_PATH', plugin_dir_path( __FILE__ ) );
 define( 'DBR_URL', plugin_dir_url( __FILE__ ) );
@@ -25,6 +26,9 @@ require_once DBR_PATH . 'includes/class-dbr-options.php';
 require_once DBR_PATH . 'includes/class-dbr-form.php';
 require_once DBR_PATH . 'includes/class-dbr-api.php';
 require_once DBR_PATH . 'includes/class-dbr-settings.php';
+require_once DBR_PATH . 'includes/class-dbr-updater.php';
+
+\DAY_Brief\Updater::init();
 
 /**
  * Assets, lead post type and shortcode.

@@ -1,0 +1,12 @@
+{
+  "version": "0.3.0",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.3.0.zip",
+  "sha256": "5660ccd6cb8e82b00b8ef08bbe41f62da6fdd964a678b82b53b823ba721b2d9c",
+  "requires": "6.0",
+  "requires_php": "7.4",
+  "date": "2026-12-20",
+  "changes": [
+    "Uppdateringar från GitHub, med länken Sök efter uppdatering i tilläggslistan",
+    "Ombyggd till en agent med följdfrågor på svenska och engelska"
+  ]
+}

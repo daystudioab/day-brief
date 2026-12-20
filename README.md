@@ -15,6 +15,14 @@ Byggt för studioday.se. Rutan ärver sidans typsnitt och följer sajtens storle
 3. Gå till **DAY Brief → Inställningar** i adminmenyn och fyll i API-nyckel och mottagaradress.
 4. Lägg in formuläret med Elementor-widgeten **DAY Brief** eller kortkoden `[day_brief]`.
 
+## Uppdateringar
+
+Nya versioner hämtas från det här repot. WordPress visar dem i den vanliga uppdateringslistan, och i tilläggslistan finns länken **Sök efter uppdatering** vid DAY Brief, som kollar direkt.
+
+- Repot måste gå att läsa utan inloggning (publikt), annars når sajten inte versionsfilen.
+- Varje paket kontrolleras mot en kontrollsumma i `dist/update.json` innan det installeras.
+- En ny version släpps med `python3 tools/release.py "Vad som är nytt"`, följt av commit och push till main.
+
 ## API-nyckel
 
 AI-hjälpen använder Anthropics API. Skapa en nyckel i Anthropic Console och lägg in den på ett av två sätt:
@@ -66,9 +74,11 @@ includes/class-dbr-form.php       Rutans HTML
 includes/class-dbr-api.php        REST: token, turn (agenten) och send
 includes/class-dbr-settings.php   Inställningssidan
 includes/class-dbr-widget.php     Elementor-widgeten
+includes/class-dbr-updater.php    Uppdateringar från GitHub
 assets/js/day-brief.js            Samtalet och texterna (inga beroenden)
 assets/css/day-brief.css
 demo/index.html                   Fristående demo med ett fast manus
+tools/release.py                  Bygger dist/day-brief-VERSION.zip och dist/update.json
 ```
 
 Demon kör du lokalt med till exempel `python3 -m http.server` i repots rot. Öppna sedan `http://localhost:8000/demo/`.
@@ -79,5 +89,6 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.3.0** – Uppdateringar från GitHub, med länken Sök efter uppdatering i tilläggslistan.
 - **0.2.0** – Ombyggd till en agent: en tom ruta, följdfrågor med svarsalternativ, brief som byggs under samtalet, svenska och engelska.
 - **0.1.0** – Första versionen: formulär med ett AI-utkast i ett steg.
