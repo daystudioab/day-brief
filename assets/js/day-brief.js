@@ -152,31 +152,53 @@
 
 		var settle = null;
 
-		function markScrolled() {
-			scroller.classList.toggle('is-scrolled', scroller.scrollTop > 4);
-		}
+		function markScrolled() {}
 
-		function stick(instant) {
-			var top = scroller.scrollHeight - scroller.clientHeight;
-			if (top <= 0) {
-				markScrolled();
+		/* The frame is as tall as its content needs, and only ever grows: no scrolling inside it. */
+		var tall = 0;
+		function lowest(box) {
+			var low = 0;
+			Array.prototype.forEach.call(box.children, function (node) {
+				if (node.hidden || !node.offsetParent) {
+					return;
+				}
+				low = Math.max(low, node.getBoundingClientRect().bottom);
+			});
+			return low;
+		}
+		function fit() {
+			var top = frame.getBoundingClientRect().top;
+			var pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+			var low = lowest(scroller);
+			if (!briefBox.hidden && !briefBox.classList.contains('is-inline')) {
+				low = Math.max(low, lowest(briefBox));
+			}
+			if (!low) {
 				return;
 			}
-			if (instant || reduce || !scroller.scrollTo) {
-				scroller.scrollTop = top;
-			} else {
-				scroller.scrollTo({ top: top, behavior: 'smooth' });
-				/* Content that arrives during the glide would leave it short of the end. */
-				clearTimeout(settle);
-				settle = setTimeout(function () {
-					scroller.scrollTop = scroller.scrollHeight - scroller.clientHeight;
-					markScrolled();
-				}, 450);
-			}
-			markScrolled();
+			tall = Math.max(tall, Math.ceil(low - top + pad + 1));
+			frame.style.height = tall + 'px';
+		}
+		function stick() {
+			fit();
+		}
+		var fitSoon = 0;
+		function refit() {
+			cancelAnimationFrame(fitSoon);
+			fitSoon = requestAnimationFrame(fit);
+		}
+		if (window.MutationObserver) {
+			new MutationObserver(refit).observe(scroller.parentNode.parentNode, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+		}
+		window.addEventListener('resize', function () {
+			tall = 0;
+			refit();
+		});
+		window.addEventListener('load', refit);
+		if (document.fonts && document.fonts.ready) {
+			document.fonts.ready.then(refit);
 		}
 
-		scroller.addEventListener('scroll', markScrolled, { passive: true });
 
 		/* Wide screens: the brief is a column in the frame. Narrow: it joins the conversation at the end. */
 		function placeBrief() {
@@ -226,9 +248,7 @@
 		function grow() {
 			input.style.height = 'auto';
 			input.style.height = input.scrollHeight + 'px';
-			if (messages.length) {
-				stick(true);
-			}
+			fit();
 		}
 
 		var phIndex = 0;
@@ -289,33 +309,7 @@
 			phTimer = setInterval(rotate, ROTATE_MS);
 		}
 
-		/* Starts one row high and grows downwards when the visitor begins to write. Stays open after that. */
-		var frame = $('.dbr__frame');
-		function fitClosed() {
-			if (!root.classList.contains('is-compact') || root.classList.contains('is-open')) {
-				frame.style.height = '';
-				return;
-			}
-			var top = ask.getBoundingClientRect().top - frame.getBoundingClientRect().top;
-			frame.style.height = Math.round(2 * top + ask.offsetHeight) + 'px';
-		}
-		function openUp() {
-			if (root.classList.contains('is-open')) {
-				return;
-			}
-			root.classList.add('is-open');
-			frame.style.height = '';
-		}
-		window.addEventListener('resize', fitClosed);
-		window.addEventListener('load', fitClosed);
-		if (document.fonts && document.fonts.ready) {
-			document.fonts.ready.then(fitClosed);
-		}
-
 		input.addEventListener('input', function () {
-			if (input.value.length) {
-				openUp();
-			}
 			grow();
 			syncPlaceholder();
 			if (input.value.trim().length) {
@@ -732,7 +726,6 @@
 				submitContact();
 				return;
 			}
-			openUp();
 			var text = input.value.trim().slice(0, messages.length ? MAX_REPLY : 1500);
 			if (text.length < (messages.length ? 1 : MIN_FIRST)) {
 				if (!messages.length) {
@@ -839,7 +832,7 @@
 		startRotation();
 		syncPlaceholder();
 		grow();
-		fitClosed();
+		fit();
 	}
 
 	function boot(scope) {

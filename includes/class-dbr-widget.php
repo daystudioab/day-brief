@@ -84,7 +84,7 @@ class Widget extends Widget_Base {
 				'label_off'    => 'Nej',
 				'return_value' => 'yes',
 				'default'      => 'yes',
-				'description'  => 'Rutan är en rad hög tills besökaren börjar skriva. Då växer den nedåt till full höjd.',
+				'description'  => 'Rutan börjar en rad hög och växer med innehållet. Avstängt börjar den på höjden nedan.',
 			)
 		);
 		$this->add_control(

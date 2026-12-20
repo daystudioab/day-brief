@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.18** – Rutan växer med innehållet i små steg och krymper aldrig. Ingen scroll inuti rutan.
 - **0.4.17** – Svarsalternativen har samma tunna ram som rutan och raka hörn. Valda alternativ markeras med en bakgrundston.
 - **0.4.16** – Svarsalternativen har raka hörn och ingen ram, bara en bakgrundston.
 - **0.4.15** – Den växlande texten och pilen har samma grå som övrig dämpad text.

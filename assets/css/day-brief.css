@@ -38,19 +38,22 @@
 	padding: 0;
 }
 
-/* The frame never changes size. */
+/* The frame grows with its content, a little at a time, and never shrinks. The script sets the height. */
 .dbr__frame {
 	display: flex;
+	box-sizing: border-box;
 	height: var(--dbr-height);
+	min-height: var(--dbr-height);
 	border: 1px solid var(--dbr-line);
 	background: var(--dbr-bg);
 	overflow: hidden;
-	transition: height 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* One row high until the visitor starts writing. The script sets the exact height. */
-.dbr.is-compact:not(.is-open) .dbr__frame {
+/* Starts one row high. */
+.dbr.is-compact .dbr__frame {
 	height: calc(var(--dbr-pad) * 2 + 72px);
+	min-height: 0;
 }
 
 .dbr__main {
@@ -64,28 +67,8 @@
 	flex: 1 1 auto;
 	flex-direction: column;
 	min-width: 0;
-	padding: var(--dbr-pad) var(--dbr-pad) 0;
-	overflow-x: hidden;
-	overflow-y: auto;
-	overscroll-behavior: contain;
-	scrollbar-width: none;
-}
-
-.dbr__scroll::-webkit-scrollbar {
-	display: none;
-}
-
-/* Once the conversation is taller than the frame, what leaves at the top fades out. */
-.dbr__scroll.is-scrolled {
-	-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 96px);
-	mask-image: linear-gradient(to bottom, transparent 0, #000 96px);
-}
-
-/* The last element keeps a little air under it when the view is scrolled to the end. */
-.dbr__scroll::after {
-	content: "";
-	flex: none;
-	height: var(--dbr-pad);
+	padding: var(--dbr-pad);
+	overflow: hidden;
 }
 
 /* Earlier turns: small and quiet, so the current question stays in focus. */
@@ -423,17 +406,12 @@
 	max-width: 360px;
 	padding: var(--dbr-pad);
 	border-left: 1px solid var(--dbr-line);
-	overflow-y: auto;
-	scrollbar-width: none;
+	overflow: hidden;
 	font-size: var(--dbr-mid);
 	font-weight: 400;
 	line-height: 1.4;
 	letter-spacing: 0;
 	animation: dbr-in 0.4s ease both;
-}
-
-.dbr__brief::-webkit-scrollbar {
-	display: none;
 }
 
 .dbr .dbr__brief-title {
@@ -608,10 +586,6 @@
 		--dbr-small: 14px;
 	}
 
-	.dbr__scroll.is-scrolled {
-		-webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
-		mask-image: linear-gradient(to bottom, transparent 0, #000 72px);
-	}
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,12 +1,12 @@
 {
-  "version": "0.4.17",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.17.zip",
-  "sha256": "2d73082d3c33108e86b6d871fc475aab94e5563f1da9b9416dadadc8d48c501c",
+  "version": "0.4.18",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.18.zip",
+  "sha256": "6ef7fbfa72eaf47feefc393647ed8953490968dc63f1bdadbf40fa604a967d7f",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Svarsalternativen har samma tunna ram som rutan och raka hörn",
-    "Valda alternativ markeras med en bakgrundston"
+    "Rutan växer med innehållet i små steg och krymper aldrig",
+    "Ingen scroll inuti rutan"
   ]
 }
