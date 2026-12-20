@@ -1,11 +1,11 @@
 {
-  "version": "0.4.20",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.20.zip",
-  "sha256": "2ad49f0855184450c6f9a244152d6c610ba89f5045421f42a646e9ed95452875",
+  "version": "0.4.21",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.21.zip",
+  "sha256": "9db2feb2d8d7109faac7047ef3fce9eb81ff04f22fddadb28a4ab60ce816a0dd",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-20",
   "changes": [
-    "Rutans yta kan väljas i widgeten: tunn ram eller ingen ram med en svag mörkare ton"
+    "Den lilla texten har vikten 415"
   ]
 }

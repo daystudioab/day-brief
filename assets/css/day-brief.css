@@ -109,7 +109,7 @@
 	gap: 0.85em;
 	margin-bottom: 1.5em;
 	font-size: var(--dbr-mid);
-	font-weight: 400;
+	font-weight: 415;
 	line-height: 1.4;
 	letter-spacing: 0;
 }
@@ -154,7 +154,7 @@
 	color: var(--dbr-ink);
 	font: inherit;
 	font-size: var(--dbr-mid);
-	font-weight: 400;
+	font-weight: 415;
 	line-height: 1.2;
 	letter-spacing: 0;
 	text-transform: none;
@@ -342,7 +342,7 @@
 .dbr__status {
 	color: var(--dbr-muted);
 	font-size: var(--dbr-small);
-	font-weight: 400;
+	font-weight: 415;
 	line-height: 1.4;
 	letter-spacing: 0;
 }
@@ -415,7 +415,7 @@
 	color: var(--dbr-muted);
 	font: inherit;
 	font-size: var(--dbr-small);
-	font-weight: 400;
+	font-weight: 415;
 	letter-spacing: 0;
 	text-transform: none;
 	text-decoration: underline;
@@ -438,7 +438,7 @@
 	border-left: 1px solid var(--dbr-line);
 	overflow: hidden;
 	font-size: var(--dbr-mid);
-	font-weight: 400;
+	font-weight: 415;
 	line-height: 1.4;
 	letter-spacing: 0;
 	animation: dbr-in 0.4s ease both;
@@ -501,7 +501,7 @@
 	margin: 0;
 	color: var(--dbr-muted);
 	font-size: var(--dbr-small);
-	font-weight: 400;
+	font-weight: 415;
 	line-height: 1.4;
 	letter-spacing: 0;
 }
