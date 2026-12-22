@@ -25,8 +25,8 @@ class Options {
 			'services'     => implode(
 				"\n",
 				array(
-					'Brand identity | Logo, visual identity, guidelines | | Varumärkesidentitet',
-					'Art direction | Look and feel for campaigns, imagery and content | | Art direction',
+					'Brand identity | Logo, visual identity, art direction, guidelines | | Varumärkesidentitet',
+					'Motion design | Animation and moving images for web, social media and campaigns | | Rörlig design',
 					'Website | Design and build of a marketing or company website | | Webbplats',
 					'E-commerce | Online store design and build, for example on Shopify | | E-handel',
 					'AI | Creative workflows, brand-trained agents, design automation, SEO and AI search | | AI',
@@ -43,6 +43,21 @@ class Options {
 		// Version 0.1 saved limits meant for one draft per visit. A conversation needs more.
 		if ( isset( $saved['per_hour'], $saved['per_day'] ) && 6 === (int) $saved['per_hour'] && 150 === (int) $saved['per_day'] ) {
 			unset( $saved['per_hour'], $saved['per_day'] );
+		}
+		// Art direction became part of Brand identity in 0.4.31, and Motion design took its place.
+		// Only the untouched standard lines are replaced; a line the owner has edited stays.
+		if ( isset( $saved['services'] ) ) {
+			$saved['services'] = preg_replace(
+				array(
+					'/^Art direction \| Look and feel for campaigns, imagery and content(?: \|[^\r\n]*)?/m',
+					'/^Brand identity \| Logo, visual identity, guidelines(?=\s*(?:\||$))/m',
+				),
+				array(
+					'Motion design | Animation and moving images for web, social media and campaigns | | Rörlig design',
+					'Brand identity | Logo, visual identity, art direction, guidelines',
+				),
+				(string) $saved['services']
+			);
 		}
 		return wp_parse_args( $saved, self::defaults() );
 	}
@@ -98,6 +113,7 @@ class Options {
 		$known = array(
 			'brand identity' => 'Varumärkesidentitet',
 			'art direction'  => 'Art direction',
+			'motion design'  => 'Rörlig design',
 			'website'        => 'Webbplats',
 			'websites'       => 'Webbplats',
 			'e-commerce'     => 'E-handel',

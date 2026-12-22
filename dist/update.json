@@ -1,11 +1,11 @@
 {
-  "version": "0.4.30",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.30.zip",
-  "sha256": "f71181d5973e6977517e2d0a7d2a0e76f962133db8f36e5464376a2a5a73f3d2",
+  "version": "0.4.31",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.31.zip",
+  "sha256": "0257674406943c2c937d5e048054f7c56afeb966534252d48d6080c648196e08",
   "requires": "6.0",
   "requires_php": "7.4",
-  "date": "2026-12-20",
+  "date": "2026-12-22",
   "changes": [
-    "Animationerna är återställda till hur de var i 0.4.28"
+    "Motion design ersätter Art direction i tjänstelistan, även i sparade standardlistor"
   ]
 }

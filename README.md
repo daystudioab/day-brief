@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.31** – Motion design ersätter Art direction i standardlistan över tjänster.
 - **0.4.30** – Animationerna är återställda till hur de var i 0.4.28.
 - **0.4.29** – Animationerna är omgjorda: en takt och en kurva, alternativen kommer in på rad, ovalda alternativ tonar bort när svaret skickas, frågan byts mjukt och nya rader i briefen markeras kort.
 - **0.4.28** – Texten i briefen är 1 px större.
