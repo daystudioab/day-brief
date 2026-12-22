@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.32** Inga hopp: briefen får sin plats direkt, tomma rutor visas innan alternativen kommer, svarsfältet väntar in dem, och frågan ligger kvar tills nästa är klar.
 - **0.4.31** – Motion design ersätter Art direction i standardlistan över tjänster.
 - **0.4.30** – Animationerna är återställda till hur de var i 0.4.28.
 - **0.4.29** – Animationerna är omgjorda: en takt och en kurva, alternativen kommer in på rad, ovalda alternativ tonar bort när svaret skickas, frågan byts mjukt och nya rader i briefen markeras kort.

@@ -163,7 +163,7 @@
 		function lowest(box) {
 			var low = 0;
 			Array.prototype.forEach.call(box.children, function (node) {
-				if (node.hidden || !node.offsetParent) {
+				if (node.hidden || !node.offsetParent || node.classList.contains('is-thinking')) {
 					return;
 				}
 				low = Math.max(low, node.getBoundingClientRect().bottom);
@@ -184,6 +184,13 @@
 			frame.style.height = tall + 'px';
 		}
 		function stick() {
+			fit();
+		}
+		/* Room for a question, its options and the answer field, so the frame opens once instead of in steps. */
+		function reserve() {
+			var size = parseFloat(getComputedStyle(root).fontSize) || 21;
+			var pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
+			tall = Math.max(tall, Math.ceil(2 * pad + (narrow.matches ? 6.2 * size + 88 : 5 * size + 40)));
 			fit();
 		}
 		var fitSoon = 0;
@@ -594,8 +601,8 @@
 				button.disabled = on;
 			});
 			if (on) {
+				status.classList.add('is-thinking'); // First, so the word never takes up a line.
 				say(t.thinking);
-				status.classList.add('is-thinking');
 			} else {
 				status.classList.remove('is-thinking');
 				if (status.textContent === t.thinking) {
@@ -607,17 +614,48 @@
 		/* Earlier questions and answers are not shown. The brief beside the box is the record of what was said. */
 		function addToLog() {}
 
-		/* The question while it is still arriving: no animation restarts, the frame follows along. */
-		function streamQuestion(text) {
-			if (question.hidden) {
-				showQuestion(text);
-			} else {
-				question.textContent = text;
+		/*
+		 * Between two questions nothing moves. While the agent works, the answered question and its
+		 * options stay where they are, dimmed. The next question takes their place in one go, with
+		 * empty boxes where its options will be. The options and the answer field come together.
+		 */
+		var shown = { list: [], multi: false };
+		var revealed = false;
+
+		function dimOld() {
+			question.classList.add('is-old');
+		}
+
+		/* The agent's question is shown when it is complete, never word by word: a line that wraps would push the rest down. */
+		function reveal(text) {
+			if (revealed || !/\?\s*$/.test(text) || text === TEXTS.sv.ask_name || text === TEXTS.en.ask_name) {
+				return;
 			}
-			stick(true);
+			revealed = true;
+			clearField();
+			ask.classList.add('is-held');
+			showQuestion(text);
+			chips.textContent = '';
+			chips.classList.remove('is-in');
+			[9, 7, 11].forEach(function (width) {
+				var box = el('span', 'dbr__chip dbr__chip--empty', '\u00a0');
+				box.style.width = width + 'em';
+				box.setAttribute('aria-hidden', 'true');
+				chips.appendChild(box);
+			});
+			chips.hidden = false;
+			stick();
+		}
+
+		function clearField() {
+			ask.classList.remove('is-sent');
+			input.value = '';
+			grow();
+			syncPlaceholder();
 		}
 
 		function showQuestion(text) {
+			question.classList.remove('is-old');
 			question.textContent = text;
 			question.hidden = !text;
 			if (text && !reduce) {
@@ -628,6 +666,13 @@
 		}
 
 		function showChips(list, multi) {
+			shown = { list: list || [], multi: !!multi };
+			ask.classList.remove('is-held');
+			chips.classList.remove('is-in');
+			if (!reduce) {
+				void chips.offsetWidth;
+				chips.classList.add('is-in');
+			}
 			chips.textContent = '';
 			picked = [];
 			(list || []).forEach(function (label) {
@@ -642,6 +687,11 @@
 					}
 					/* "I don't know" is never one of several: it is an answer of its own, also in a multi list. */
 					if (!multi || UNSURE.test(label)) {
+						Array.prototype.forEach.call(chips.querySelectorAll('[aria-pressed="true"]'), function (other) {
+							other.setAttribute('aria-pressed', 'false');
+						});
+						picked = [];
+						chip.classList.add('is-picked');
 						input.value = label;
 						submitAnswer();
 						return;
@@ -657,25 +707,60 @@
 					grow();
 					syncPlaceholder();
 					/* Several picks are allowed: nothing is sent until the visitor says so. */
-					go.hidden = !picked.length;
-					hint.hidden = !!picked.length;
+					go.classList.toggle('is-off', !picked.length);
+					hint.classList.toggle('is-off', !!picked.length);
 				});
 				chips.appendChild(chip);
 			});
 			var hint = el('span', 'dbr__note dbr__multi', t.multi_hint);
 			var go = el('button', 'dbr__chip dbr__next', t.multi_go + ' \u2192');
 			go.type = 'button';
-			go.hidden = true;
+			go.classList.add('is-off');
 			go.addEventListener('click', function () {
 				if (!busy && picked.length) {
 					submitAnswer();
 				}
 			});
 			if (multi && chips.children.length) {
-				chips.appendChild(hint);
-				chips.appendChild(go);
+				/* The hint and Continue share one place, so the row below never moves when they change. */
+				var more = el('span', 'dbr__more');
+				more.appendChild(hint);
+				more.appendChild(go);
+				chips.appendChild(more);
 			}
 			chips.hidden = !chips.children.length;
+		}
+
+		/* The brief's column opens with the first message: its first two rows, still empty. */
+		function openBrief() {
+			if (narrow.matches || brief) {
+				return;
+			}
+			rows.textContent = '';
+			[[t.project, 5.5], [t.goal, 9]].forEach(function (row) {
+				rows.appendChild(el('dt', 'dbr__dt', row[0]));
+				var dd = el('dd', 'dbr__dd');
+				var bar = el('span', 'dbr__bar');
+				bar.style.width = row[1] + 'em';
+				bar.setAttribute('aria-hidden', 'true');
+				dd.appendChild(bar);
+				rows.appendChild(dd);
+			});
+			briefTitle.textContent = t.brief;
+			briefBox.hidden = false;
+		}
+
+		/* A first guess at the visitor's language, so the waiting state reads right. The server decides. */
+		function guessLang(text) {
+			var words = text.toLowerCase().split(/[^a-zåäöé]+/);
+			var count = function (list) {
+				return words.filter(function (word) {
+					return word && (' ' + list + ' ').indexOf(' ' + word + ' ') !== -1;
+				}).length;
+			};
+			var sv = count('och vi jag en ett att som med inte vill ska har det till av ny nytt nya min mitt hemsida sajt webbplats webbutik logga hej kan företag behöver för på är vår vårt våra') + (/[åäö]/i.test(text) ? 2 : 0);
+			var en = count('the and we i a an need want with for our my is are to of new website site store shop brand would like have hello hi company business logo can');
+			return sv === en ? lang : sv > en ? 'sv' : 'en';
 		}
 
 		function renderBrief() {
@@ -818,6 +903,10 @@
 			if (first) {
 				stopTyping();
 				input.setAttribute('maxlength', String(MAX_REPLY));
+				if (guessLang(text) !== lang) {
+					lang = guessLang(text);
+					applyTexts();
+				}
 			}
 			addToLog(asked, text);
 			showPlaceholder(t.answer_ph);
@@ -829,37 +918,25 @@
 				return;
 			}
 
-			/* The answer stays in the field, dimmed, until the agent's next words arrive: no empty prompt in between. */
+			var before = shown;
+			revealed = false;
 			input.value = text;
 			ask.classList.add('is-sent');
 			grow();
 			syncPlaceholder();
-			var cleared = false;
-			function clearSent() {
-				if (cleared) {
-					return;
-				}
-				cleared = true;
-				ask.classList.remove('is-sent');
-				input.value = '';
-				grow();
-				syncPlaceholder();
-			}
-
-			showChips([], false);
-			showQuestion('');
+			dimOld();
 			setBusy(true);
-			stick();
-			askAgent(function (words) {
-				clearSent();
-				streamQuestion(words);
-			})
+			if (first) {
+				openBrief();
+				reserve();
+			}
+			askAgent(reveal)
 				.then(function (res) {
 					setBusy(false);
 					if (!res.ok || !res.data.step) {
 						throw res;
 					}
-					clearSent();
+					clearField();
 					var step = res.data.step;
 					messages.push({ role: 'assistant', text: step.message });
 					brief = step.brief;
@@ -872,7 +949,7 @@
 						finish();
 						return;
 					}
-					if (question.hidden) {
+					if (!revealed) {
 						showQuestion(step.message);
 					} else {
 						question.textContent = step.message;
@@ -890,9 +967,20 @@
 						log.removeChild(log.lastChild);
 						log.hidden = !log.children.length;
 					}
-					showQuestion(asked);
-					cleared = true;
-					ask.classList.remove('is-sent');
+					/* The question and its options come back as they were. */
+					if (revealed) {
+						showQuestion(asked);
+						showChips(before.list, before.multi);
+					}
+					question.classList.remove('is-old');
+					Array.prototype.forEach.call(chips.querySelectorAll('.is-picked'), function (chip) {
+						chip.classList.remove('is-picked');
+					});
+					if (!brief) {
+						briefBox.hidden = true;
+						tall = 0;
+					}
+					ask.classList.remove('is-sent', 'is-held');
 					input.value = text;
 					grow();
 					syncPlaceholder();
