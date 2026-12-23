@@ -80,6 +80,33 @@
 	background: color-mix(in srgb, var(--dbr-ink) 20%, transparent);
 }
 
+/* The entrance: the surface sweeps in from the left, the arrow right after it. */
+.dbr.is-waiting-in .dbr__frame {
+	clip-path: inset(0 100% 0 0);
+}
+
+.dbr.is-waiting-in .dbr__go svg {
+	opacity: 0;
+}
+
+.dbr.is-entering .dbr__frame {
+	animation: dbr-sweep 0.9s cubic-bezier(0.45, 0, 0.15, 1) both;
+}
+
+.dbr.is-entering .dbr__go svg {
+	animation: dbr-arrow 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.75s both;
+}
+
+@keyframes dbr-sweep {
+	from { clip-path: inset(0 100% 0 0); }
+	to { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes dbr-arrow {
+	from { opacity: 0; transform: translateX(-10px); }
+	to { opacity: 1; transform: none; }
+}
+
 /* Starts one row high. */
 .dbr.is-compact .dbr__frame {
 	height: calc(var(--dbr-pad) * 2 + 72px);

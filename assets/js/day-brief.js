@@ -9,6 +9,7 @@
 	var UNSURE = /^\s*(vet (inte|ej)|inte s[äa]ker|os[äa]ker|ingen aning|not sure|unsure|(i )?don'?t know|no idea)/i;
 	var TYPE_MS = 46;   // Per letter when writing a prompt.
 	var ERASE_MS = 20;  // Per letter when erasing it.
+	var ENTER_MS = 1250; // The sweep and the arrow, before the typing starts.
 	var HOLD_MS = 2200; // How long a finished prompt stands.
 
 	var TEXTS = {
@@ -376,7 +377,58 @@
 			typeNext('write', 1);
 		}
 
+		/*
+		 * The entrance, once, when the box scrolls into view: the surface sweeps in from left to right,
+		 * the arrow follows, then the typing starts. A visitor who clicks early gets the finished box.
+		 */
+		var entrance = null;
+
+		function endEntrance() {
+			if (!entrance) {
+				return;
+			}
+			if (entrance.watcher) {
+				entrance.watcher.disconnect();
+			}
+			clearTimeout(entrance.timer);
+			entrance = null;
+			root.classList.remove('is-waiting-in', 'is-entering');
+		}
+
+		function startEntrance() {
+			if (!config.reveal || reduce || !('IntersectionObserver' in window) || document.body.classList.contains('elementor-editor-active') || document.activeElement === input) {
+				return false;
+			}
+			entrance = { watcher: null, timer: null };
+			root.classList.add('is-waiting-in');
+			entrance.watcher = new IntersectionObserver(function (entries) {
+				var entry = entries[entries.length - 1];
+				if (!entrance || !(entry.isIntersecting && entry.intersectionRatio >= 0.6)) {
+					return;
+				}
+				entrance.watcher.disconnect();
+				root.classList.remove('is-waiting-in');
+				root.classList.add('is-entering');
+				entrance.timer = setTimeout(function () {
+					endEntrance();
+					startRotation();
+				}, ENTER_MS);
+			}, { threshold: [0, 0.6, 1], rootMargin: '0px 0px -8% 0px' });
+			entrance.watcher.observe(root); // Not the frame: while clipped it counts as out of view.
+			return true;
+		}
+
+		root.addEventListener('click', function () {
+			if (entrance) {
+				input.focus({ preventScroll: true });
+			}
+		});
+
 		input.addEventListener('focus', function () {
+			if (entrance) {
+				endEntrance();
+				typing = true; // Handled below as if the first line was being typed.
+			}
 			if (typing) {
 				var list = phList();
 				stopTyping();
@@ -1013,7 +1065,9 @@
 		}
 		placeBrief();
 		applyTexts();
-		startRotation();
+		if (!startEntrance()) {
+			startRotation();
+		}
 		syncPlaceholder();
 		grow();
 		fit();

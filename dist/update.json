@@ -1,12 +1,12 @@
 {
-  "version": "0.4.32",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.32.zip",
-  "sha256": "3324fc10aae6b99b84de3034fd46d82a76f36bbb5020d2db98b1302bddb6ee83",
+  "version": "0.4.33",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.33.zip",
+  "sha256": "84a024aafbb94dd74d3b3edd224f4ff54b2033692f08cb60f99502797bba4b2f",
   "requires": "6.0",
   "requires_php": "7.4",
-  "date": "2026-12-22",
+  "date": "2026-12-23",
   "changes": [
-    "Inga hopp i rutan: briefen får sin plats direkt och tomma rutor visas innan alternativen kommer",
-    "Frågan och valt svar ligger kvar medan agenten tänker, och svarsfältet kommer samtidigt som alternativen"
+    "Rutan sveper in från vänster när den syns, sedan kommer pilen och texten",
+    "Ny inställning i widgeten: Svep in när rutan syns"
   ]
 }
