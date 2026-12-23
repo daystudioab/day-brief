@@ -12,7 +12,9 @@
 	var ENTER_MS = 1250; // The sweep and the arrow, before the typing starts.
 	var LEAVE_MS = 700; // The surface leaves before the thanks is typed.
 	var SAY_MS = 21; // Per letter in the thanks and the brief.
-	var END_MS = 900; // From the last letter until the page comes back.
+	var END_MS = 2000; // The finished text is left to read.
+	var GONE_MS = 550; // It fades out.
+	var SETTLE_MS = 1150; // The blocks around glide into place.
 	var HOLD_MS = 2200; // How long a finished prompt stands.
 
 	var TEXTS = {
@@ -417,8 +419,21 @@
 		var restore = null;
 
 		function inView() {
-			var box = frame.getBoundingClientRect();
+			var box = root.getBoundingClientRect();
 			return box.bottom > 0 && box.top < window.innerHeight;
+		}
+
+		/* Everything on the page beside the box, at every level up to the body. */
+		function around() {
+			var out = [];
+			for (var node = root; node.parentElement && node !== document.body; node = node.parentElement) {
+				Array.prototype.forEach.call(node.parentElement.children, function (other) {
+					if (other !== node && other.id !== 'wpadminbar' && !/^(SCRIPT|STYLE|LINK|NOSCRIPT|TEMPLATE)$/.test(other.tagName)) {
+						out.push(other);
+					}
+				});
+			}
+			return out;
 		}
 
 		function setFocus(on) {
@@ -433,14 +448,7 @@
 				dimmed.forEach(function (node) {
 					node.classList.remove('dbr-dimmable');
 				});
-				dimmed = [];
-				for (var node = root; node.parentElement && node !== document.body; node = node.parentElement) {
-					Array.prototype.forEach.call(node.parentElement.children, function (other) {
-						if (other !== node && other.id !== 'wpadminbar' && !/^(SCRIPT|STYLE|LINK|NOSCRIPT|TEMPLATE)$/.test(other.tagName)) {
-							dimmed.push(other);
-						}
-					});
-				}
+				dimmed = around();
 				dimmed.forEach(function (node) {
 					node.classList.add('dbr-dimmable');
 				});
@@ -466,7 +474,7 @@
 		});
 		document.addEventListener('pointerdown', function (event) {
 			if (ending) {
-				ending(); // A click during the ending shows all of it at once.
+				ending(); // A click while it is typed shows all of it at once.
 			} else if (!root.contains(event.target)) {
 				setFocus(false);
 			}
@@ -885,7 +893,7 @@
 		/*
 		 * The ending. The surface leaves to the right, then the thanks and the brief are typed straight on
 		 * the page, at its left edge. The whole text is laid out from the start, unseen, so no line moves
-		 * while it is typed. After a short pause the rest of the page comes back.
+		 * while it is typed. Then it goes, and the page closes the gap and comes back.
 		 */
 		var ending = null;
 
@@ -927,33 +935,39 @@
 					part.node.appendChild(el('span', 'dbr__unseen', part.text.slice(count)));
 				}
 			};
-			var over = false;
+			var full = false;
+			var timer = null;
+			/* The whole text stands. It is left to read, then it goes and the page closes the gap. */
 			var finishNow = function () {
-				if (over) {
+				if (full) {
 					return;
 				}
-				over = true;
-				ending = null;
+				full = true;
 				clearTimeout(timer);
 				parts.forEach(function (part) {
 					paint(part, part.text.length);
 				});
-				if (caret.parentNode) {
-					caret.parentNode.removeChild(caret);
-				}
+				parts[parts.length - 1].node.appendChild(caret);
+				caret.classList.add('is-idle');
 				frame.hidden = true;
 				sum.hidden = false;
 				sum.classList.remove('is-over');
-				root.classList.remove('is-leaving');
-				root.style.height = '';
-				setFocus(false);
+				if (reduce) {
+					/* Less motion: the text stays, and nothing moves. */
+					caret.parentNode.removeChild(caret);
+					ending = null;
+					setFocus(false);
+					return;
+				}
+				timer = setTimeout(function () {
+					sum.classList.add('is-gone');
+					timer = setTimeout(closeGap, GONE_MS);
+				}, END_MS);
 			};
-			var timer = null;
 			var type = function () {
 				var part = parts[at];
 				if (!part) {
-					caret.classList.add('is-idle');
-					timer = setTimeout(finishNow, END_MS);
+					finishNow();
 					return;
 				}
 				pos++;
@@ -997,6 +1011,52 @@
 				sum.classList.remove('is-over');
 				timer = setTimeout(type, 150);
 			}, LEAVE_MS);
+		}
+
+		/*
+		 * The box is done and takes no room any more. Every block around it is measured where it stands
+		 * and where it will stand, and glides between the two while the page brightens: the block
+		 * right below first, the next just after.
+		 */
+		function closeGap() {
+			var box = root.getBoundingClientRect();
+			ending = null;
+			if (box.bottom <= 0 || box.top >= window.innerHeight || !root.animate) {
+				root.style.display = 'none'; // Out of sight: the browser keeps the reader's place.
+				setFocus(false);
+				return;
+			}
+			var movers = [];
+			around().forEach(function (node) {
+				var below = root.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING;
+				/* A section below lands part by part. */
+				var pieces = below && node.children.length > 1 && node.children.length < 7 ? Array.prototype.slice.call(node.children) : [node];
+				pieces.forEach(function (piece) {
+					movers.push({ node: piece, below: !!below, from: piece.getBoundingClientRect().top });
+				});
+			});
+			var page = document.documentElement;
+			page.style.overflowAnchor = 'none';
+			root.style.display = 'none';
+			void page.offsetHeight;
+			var order = 0;
+			movers.forEach(function (mover) {
+				var to = mover.node.getBoundingClientRect();
+				var by = mover.from - to.top;
+				if (Math.abs(by) < 1 || (!to.width && !to.height)) {
+					return;
+				}
+				mover.node.animate([{ transform: 'translateY(' + by + 'px)' }, { transform: 'translateY(0)' }], {
+					duration: SETTLE_MS,
+					delay: mover.below ? Math.min(order++, 5) * 80 : 0,
+					easing: 'cubic-bezier(0.45, 0.02, 0.09, 1)',
+					fill: 'backwards'
+				});
+			});
+			setFocus(false);
+			setTimeout(function () {
+				page.style.overflowAnchor = '';
+			}, SETTLE_MS + 500);
 		}
 
 		/* The last two questions, name and email, are asked in the same box. They never go to the agent. */

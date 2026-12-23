@@ -521,7 +521,7 @@
 /* The brief: one text under the box, in the page's own size, when everything is sent. */
 .dbr .dbr__sum {
 	padding: 0 0 1.2em; /* Padding, not margin: it counts in the height the script locks. */
-	color: var(--dbr-muted);
+	color: var(--dbr-ink);
 }
 
 .dbr .dbr__sum.is-over {
@@ -532,8 +532,12 @@
 }
 
 .dbr__sum b {
-	color: var(--dbr-ink);
 	font-weight: inherit;
+}
+
+.dbr .dbr__sum.is-gone {
+	opacity: 0;
+	transition: opacity 0.5s ease;
 }
 
 .dbr__say {

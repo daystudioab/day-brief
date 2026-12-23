@@ -1,13 +1,12 @@
 {
-  "version": "0.4.38",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.38.zip",
-  "sha256": "bacabfb5aefc6cb70ca1e6154890c1b947191656193974bf6f688fc6db79fa26",
+  "version": "0.4.39",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.39.zip",
+  "sha256": "68be2b9f9a40d27e5d203ab859805dfcd2fa0c8c7f50443422d4e7481eab846f",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-24",
   "changes": [
-    "Avslutningen: ytan sveper bort, tacket och sammanfattningen skrivs ut direkt på sidan",
-    "Resten av sidan tonas upp igen efter en kort paus",
-    "Sammanfattningen säger varje sak bara en gång"
+    "Tacket och sammanfattningen i samma mörka färg, två sekunders paus och sedan tonar de bort",
+    "Blocken runt om glider på plats medan sidan ljusnar"
   ]
 }
