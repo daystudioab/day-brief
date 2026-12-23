@@ -12,14 +12,13 @@
 </head>
 <body>
 <p class="demo-note">Demo utan server. Agentens svar är ett fast manus (svenska om du skriver med å, ä eller ö, annars engelska). Inget skickas.</p>
-		<div class="dbr is-compact" data-dbr="{&quot;rest&quot;:&quot;mock:\/\/&quot;,&quot;ai&quot;:true,&quot;lang&quot;:&quot;&quot;,&quot;mix&quot;:true,&quot;outside&quot;:true,&quot;reveal&quot;:true,&quot;sv&quot;:{&quot;Brand identity&quot;:&quot;Varum\u00e4rkesidentitet&quot;,&quot;Motion design&quot;:&quot;R\u00f6rlig design&quot;,&quot;Website&quot;:&quot;Webbplats&quot;,&quot;E-commerce&quot;:&quot;E-handel&quot;,&quot;AI&quot;:&quot;AI&quot;},&quot;ph&quot;:{&quot;en&quot;:[&quot;Describe your project&quot;,&quot;What do you need help with?&quot;,&quot;A new brand, a website, an AI agent?&quot;,&quot;Tell us where you want to be in a year&quot;],&quot;sv&quot;:[&quot;Beskriv ditt projekt&quot;,&quot;Vad beh\u00f6ver du hj\u00e4lp med?&quot;,&quot;Ett nytt varum\u00e4rke, en sajt, en AI-agent?&quot;,&quot;Ber\u00e4tta var ni vill vara om ett \u00e5r&quot;]}}">
+		<div class="dbr is-compact" data-dbr="{&quot;rest&quot;:&quot;mock:\/\/&quot;,&quot;ai&quot;:true,&quot;lang&quot;:&quot;&quot;,&quot;mix&quot;:true,&quot;reveal&quot;:true,&quot;sv&quot;:{&quot;Brand identity&quot;:&quot;Varum\u00e4rkesidentitet&quot;,&quot;Motion design&quot;:&quot;R\u00f6rlig design&quot;,&quot;Website&quot;:&quot;Webbplats&quot;,&quot;E-commerce&quot;:&quot;E-handel&quot;,&quot;AI&quot;:&quot;AI&quot;},&quot;ph&quot;:{&quot;en&quot;:[&quot;Describe your project&quot;,&quot;What do you need help with?&quot;,&quot;A new brand, a website, an AI agent?&quot;,&quot;Tell us where you want to be in a year&quot;],&quot;sv&quot;:[&quot;Beskriv ditt projekt&quot;,&quot;Vad beh\u00f6ver du hj\u00e4lp med?&quot;,&quot;Ett nytt varum\u00e4rke, en sajt, en AI-agent?&quot;,&quot;Ber\u00e4tta var ni vill vara om ett \u00e5r&quot;]}}">
 			<div class="dbr__frame">
 				<div class="dbr__main">
 					<div class="dbr__scroll">
 						<div class="dbr__log" hidden></div>
 
 						<p class="dbr__q" hidden aria-live="polite"></p>
-						<div class="dbr__chips" hidden></div>
 
 						<form class="dbr__ask" novalidate>
 
@@ -31,6 +30,7 @@
 								<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
 							</button>
 						</form>
+						<div class="dbr__chips" hidden></div>
 
 						<p class="dbr__status" role="status" aria-live="polite"></p>
 						<button type="button" class="dbr__text-btn dbr__skip" hidden></button>
@@ -58,11 +58,8 @@
 					</div>
 				</div>
 
-				<aside class="dbr__brief" hidden>
-					<h3 class="dbr__brief-title"></h3>
-					<dl class="dbr__rows"></dl>
-				</aside>
 			</div>
+			<p class="dbr__sum" aria-live="polite" hidden></p>
 			<p class="dbr__note dbr__ai-note" data-t="ai_note"></p>
 		</div>
 		<script>
@@ -71,26 +68,27 @@
 	var real = window.fetch;
 	var SCRIPT = {
 		en: [
-			{ message: 'A skincare launch, got it. What should be in place on day one?', suggestions: ['Logo and identity', 'Packaging design', 'Online store', 'Product photos', 'Launch campaign'], multi: true,
+			{ message: 'What should be in place on day one?', suggestions: ['Logo and identity', 'Packaging design', 'Online store', 'Product photos', 'Launch campaign'], multi: true,
 				brief: { project_types: ['Brand identity', 'E-commerce'], goal: 'Launch a new skincare brand with its own online store.', scope: [], timeline: '', budget: '' } },
 			{ message: 'When do you want to launch?', suggestions: ['Within 2 months', 'This spring', 'After summer', 'No fixed date'], multi: false,
 				brief: { project_types: ['Brand identity', 'E-commerce'], goal: 'Launch a new skincare brand with its own online store.', scope: ['Logo and identity', 'Packaging design', 'Online store'], timeline: '', budget: '' } },
-			{ message: 'Do you have a budget in mind for the whole project?', suggestions: ['Not sure yet'], multi: false,
+			{ message: 'Roughly what budget do you have (in euros)?', suggestions: ['Not sure yet'], multi: false,
 				brief: { project_types: ['Brand identity', 'E-commerce'], goal: 'Launch a new skincare brand with its own online store.', scope: ['Logo and identity', 'Packaging design', 'Online store'], timeline: 'This spring', budget: '' } },
 			{ message: 'Your name?', suggestions: [], multi: false, done: true,
 				brief: { project_types: ['Brand identity', 'E-commerce'], goal: 'Launch a new skincare brand with its own online store.', scope: ['Logo and identity', 'Packaging design', 'Online store'], timeline: 'This spring', budget: 'Not sure yet' } }
 		],
 		sv: [
-			{ message: 'En lansering av hudvård, uppfattat. Vad behöver finnas på plats dag ett?', suggestions: ['Logotyp och identitet', 'Förpackningsdesign', 'Webbutik', 'Produktbilder', 'Lanseringskampanj'], multi: true,
+			{ message: 'Vad behöver finnas på plats dag ett?', suggestions: ['Logotyp och identitet', 'Förpackningsdesign', 'Webbutik', 'Produktbilder', 'Lanseringskampanj'], multi: true,
 				brief: { project_types: ['Brand identity', 'E-commerce'], goal: 'Lansera ett nytt hudvårdsmärke med egen webbutik.', scope: [], timeline: '', budget: '' } },
 			{ message: 'När vill ni lansera?', suggestions: ['Inom 2 månader', 'I vår', 'Efter sommaren', 'Inget fast datum'], multi: false,
 				brief: { project_types: ['Brand identity', 'E-commerce'], goal: 'Lansera ett nytt hudvårdsmärke med egen webbutik.', scope: ['Logotyp och identitet', 'Förpackningsdesign', 'Webbutik'], timeline: '', budget: '' } },
-			{ message: 'Har ni en budget i åtanke för hela projektet?', suggestions: ['Vet inte än'], multi: false,
+			{ message: 'Ungefär vilken budget har ni (i kronor)?', suggestions: ['Vet inte än'], multi: false,
 				brief: { project_types: ['Brand identity', 'E-commerce'], goal: 'Lansera ett nytt hudvårdsmärke med egen webbutik.', scope: ['Logotyp och identitet', 'Förpackningsdesign', 'Webbutik'], timeline: 'I vår', budget: '' } },
 			{ message: 'Ditt namn?', suggestions: [], multi: false, done: true,
 				brief: { project_types: ['Brand identity', 'E-commerce'], goal: 'Lansera ett nytt hudvårdsmärke med egen webbutik.', scope: ['Logotyp och identitet', 'Förpackningsdesign', 'Webbutik'], timeline: 'I vår', budget: 'Vet inte än' } }
 		]
 	};
+	var SENT = {"sv": ["Ett nytt *hudvårdsmärke* med egen *webbutik*.", "Ett nytt *hudvårdsmärke* med egen *webbutik*, *logotyp* och *förpackningar*.", "Ett nytt *hudvårdsmärke* med egen *webbutik*, *logotyp* och *förpackningar*, klart *i vår*.", "Ett nytt *hudvårdsmärke* med egen *webbutik*, *logotyp* och *förpackningar*, klart *i vår*. Budgeten är *inte bestämd*."], "en": ["A new *skincare brand* with its own *online store*.", "A new *skincare brand* with its own *online store*, *logo* and *packaging*.", "A new *skincare brand* with its own *online store*, *logo* and *packaging*, live *this spring*.", "A new *skincare brand* with its own *online store*, *logo* and *packaging*, live *this spring*. The budget is *not set*."]};
 	function reply(data, delay) {
 		return new Promise(function (resolve) {
 			setTimeout(function () {
@@ -106,6 +104,7 @@
 			var lang = /[åäö]/i.test(messages[0].text) ? 'sv' : 'en';
 			var turn = messages.filter(function (m) { return m.role === 'user'; }).length;
 			var step = Object.assign({ done: false }, SCRIPT[lang][Math.min(turn, 4) - 1], { lang: lang });
+			step.brief = Object.assign({ sentence: SENT[lang][Math.min(turn, 4) - 1] }, step.brief);
 			/* Streamed like the real server: the question word by word, then the whole step. */
 			var words = step.message.split(' ');
 			var encoder = new TextEncoder();

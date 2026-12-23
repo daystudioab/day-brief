@@ -36,7 +36,6 @@ class Form {
 				'compact' => '1',
 				'surface' => 'frame',
 				'reveal'  => '1',
-				'brief'   => 'outside',
 			),
 			$atts,
 			'day_brief'
@@ -47,7 +46,6 @@ class Form {
 				'mix'  => ! in_array( strtolower( (string) $atts['mix'] ), array( '0', 'no', 'false' ), true ),
 				'compact' => ! in_array( strtolower( (string) $atts['compact'] ), array( '0', 'no', 'false' ), true ),
 				'tone'    => 'tone' === strtolower( (string) $atts['surface'] ),
-				'outside' => 'inside' !== strtolower( (string) $atts['brief'] ),
 				'reveal'  => ! in_array( strtolower( (string) $atts['reveal'] ), array( '0', 'no', 'false' ), true ),
 			)
 		);
@@ -72,7 +70,6 @@ class Form {
 			'ai'   => Options::ai_enabled(),
 			'lang' => $lang,
 			'mix'  => ! isset( $args['mix'] ) || (bool) $args['mix'],
-			'outside' => ! isset( $args['outside'] ) || (bool) $args['outside'],
 			'reveal' => ! isset( $args['reveal'] ) || (bool) $args['reveal'],
 			'sv'   => (object) Options::swedish_names(),
 			'ph'   => array(
@@ -90,7 +87,6 @@ class Form {
 						<div class="dbr__log" hidden></div>
 
 						<p class="dbr__q" hidden aria-live="polite"></p>
-						<div class="dbr__chips" hidden></div>
 
 						<form class="dbr__ask" novalidate>
 
@@ -102,6 +98,7 @@ class Form {
 								<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M4 12h15M13 5.5l6.5 6.5-6.5 6.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
 							</button>
 						</form>
+						<div class="dbr__chips" hidden></div>
 
 						<p class="dbr__status" role="status" aria-live="polite"></p>
 						<button type="button" class="dbr__text-btn dbr__skip" hidden></button><?php // Kept hidden: reserved for a later "send now" option. ?>
@@ -130,11 +127,8 @@ class Form {
 					</div>
 				</div>
 
-				<aside class="dbr__brief" hidden>
-					<h3 class="dbr__brief-title"></h3>
-					<dl class="dbr__rows"></dl>
-				</aside>
 			</div>
+			<p class="dbr__sum" aria-live="polite" hidden></p>
 			<p class="dbr__note dbr__ai-note" data-t="ai_note"></p>
 		</div>
 		<?php

@@ -469,17 +469,20 @@ class Api {
 					: '- Language: the visitor writes in English. Write the message, every suggestion and every brief field in English, and set lang to "en". No Swedish in any of them, even though the studio is Swedish.',
 				! $sv ? null :
 				'- Swedish must read as written by a Swede in a quick, friendly work message: short, idiomatic and plain. Think in Swedish; do not translate English sentences word for word. Say "du" to one person and "ni" when they write "vi". Reuse the visitor\'s own words for their business and for the site ("hemsida", "sajt", "webbutik"). Write "brief", never "briefing". Prefer simple verbs: "Ska kunderna kunna boka online?" not "Vad ska hemsidan göra för er?".',
-				'- message: exactly one question of at most 20 words, and nothing else. No reaction, no greeting, no praise, no sales language, no emoji. Never explain why you ask, and never say what you will do with the answer or mention the brief.',
+				'- message: exactly one question, short enough to read at a glance: aim for under nine words, never more than 14, and nothing else. No reaction, no greeting, no praise, no sales language, no emoji. Never explain why you ask, and never say what you will do with the answer or mention the brief.',
 				'- Ask about one thing at a time. Do not join two questions with "and".',
 				'- Ask about what is missing and matters most for a quote, in roughly this order: what they need and why, the scope or features, the deadline, the budget. Skip anything they already answered.',
 				'- Before you write a question, look for its answer in everything the visitor has said, also in other words. If the answer is there or follows from it, the question is taken: ask the next thing instead. A visitor who wants purchases online has already said yes to an online store, so do not ask whether they want to sell online; ask for example how many products they have.',
 				'- Scope: suggest concrete features or deliverables that fit their project as suggestions, and set multi to true so they can pick several.',
 				'- multi is true only when every suggestion can be combined with every other one: features, deliverables, pages, channels, languages, markets, materials. multi is false when the suggestions are alternatives to each other: a yes or a no, "only X" against "X and more", a deadline, a budget, a size, a number, a level. Never mix the two kinds in one list: write the suggestions so that they are either all combinable or all alternatives.',
-				'- suggestions: two to five short answer options for your question, each at most five words, in that language. Use an empty list when options would not help.',
+				'- suggestions: two to four short answer options for your question, each at most five words, in that language. Use an empty list when options would not help.',
 				$budget_rule,
 				'- project_types are fixed labels: copy the service names above exactly.' . ( $sv ? ' Every other field of the brief is in Swedish, with no English words ("Webbutik", not "Online store").' : '' ),
 				'- Never state or estimate a price yourself, and never promise a delivery date. If asked, say the studio returns with a quote.',
 				'- brief: a very short summary, updated every turn from everything the visitor has said. project_types only from the service names above. goal is a phrase of at most eight words, not a full sentence. scope is at most five deliverables or features the visitor has asked for or accepted, each two or three words. timeline and budget are at most four words each, and empty until the visitor has given them. Use only what the visitor said. Each fact stands in one field only: goal says what they want to achieve or for whom, never the same thing as project_types in other words, and is empty until you know more than the type of project; scope lists only what neither project_types nor goal already says, and is empty when there is nothing more.',
+				'- brief.sentence: the same brief as running text, read by the visitor under the box. One short sentence, or two, at most 28 words in all, in the visitor\'s language and in natural prose, without labels or lists. Put asterisks around each thing the visitor has told you and leave the words between them bare, like this: ' . ( $sv
+					? '"En ny *hemsida* med *produkter* och *bokning*, klar *inom tre månader*. Budget runt *80 000 kronor*."'
+					: '"A new *website* with *products* and *booking*, live *within three months*. Budget around *8,000 euros*."' ) . ' Leave out what is not known yet; do not mention that it is missing, except a budget the visitor has said they do not know. Keep the earlier wording from turn to turn and add to it, so that the text grows. Write amounts with the digits the visitor used.',
 				'- Never ask for a name, an email address, a phone number or any other contact detail, and never ask who they are. The box collects that by itself when you set done to true.',
 				'- Plan your questions. Two or three about the need and the scope are enough; then ask the deadline, then the budget. By visitor message 5 you must have asked about both the deadline and the budget.',
 				'- Budget takes one question and is the last one. When the visitor has answered it with a figure, a range, or by saying they do not know, set done to true in that same turn. Never ask about the budget twice.',
@@ -535,8 +538,9 @@ class Api {
 							'scope'         => $strings,
 							'timeline'      => $string,
 							'budget'        => $string,
+							'sentence'      => $string,
 						),
-						'required'   => array( 'project_types', 'goal', 'scope', 'timeline', 'budget' ),
+						'required'   => array( 'project_types', 'goal', 'scope', 'timeline', 'budget', 'sentence' ),
 					),
 					'done'        => array( 'type' => 'boolean' ),
 				),
@@ -606,8 +610,8 @@ class Api {
 	 * A budget may be a configured range, or text whose every number the
 	 * visitor wrote themselves. Anything else is a figure the model made up.
 	 */
-	private static function clean_budget( $budget, $messages ) {
-		$budget = self::text( $budget, 120 );
+	private static function clean_budget( $budget, $messages, $max = 120 ) {
+		$budget = self::text( $budget, $max );
 		if ( '' === $budget || in_array( $budget, Options::budgets(), true ) ) {
 			return $budget;
 		}
@@ -622,6 +626,18 @@ class Api {
 			}
 		}
 		return $budget;
+	}
+
+	/**
+	 * The brief as running text, with *asterisks* around the visitor's facts. A figure the visitor
+	 * never wrote makes it unusable: the box then builds the text from the fields instead.
+	 */
+	private static function clean_sentence( $sentence, $messages ) {
+		$sentence = self::text( $sentence, 300 );
+		if ( '' === $sentence || '' === self::clean_budget( str_replace( '*', '', self::cut( $sentence, 300 ) ), $messages, 300 ) ) {
+			return '';
+		}
+		return 0 === substr_count( $sentence, '*' ) % 2 ? $sentence : str_replace( '*', '', $sentence );
 	}
 
 	/**
@@ -669,6 +685,7 @@ class Api {
 			'scope'         => self::new_items( self::text_list( $get( 'scope' ), 6, 80 ), $types, $goal ),
 			'timeline'      => self::text( $get( 'timeline' ), 120 ),
 			'budget'        => self::clean_budget( $get( 'budget' ), $messages ),
+			'sentence'      => self::clean_sentence( $get( 'sentence' ), $messages ),
 		);
 	}
 

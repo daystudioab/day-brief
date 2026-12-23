@@ -1,13 +1,13 @@
 {
-  "version": "0.4.34",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.34.zip",
-  "sha256": "5ddcc98980be3dc7338e5b601920add35f9396caf8583d387d45df681c568b9e",
+  "version": "0.4.35",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.35.zip",
+  "sha256": "95e85bb2e4c7ac456d7f76e0d738c31b12c862b32934b9ae354bb370665f7be2",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-23",
   "changes": [
-    "Briefen står till höger om rutan när det finns plats",
-    "Agenten frågar inte om det besökaren redan har sagt, och briefen upprepar sig inte",
-    "Fältet är mindre när det finns svarsalternativ: Eller skriv själv"
+    "Briefen är en mening under rutan som växer med varje svar",
+    "Svaret står direkt under frågan i full storlek, alternativen under det",
+    "Kortare frågor, och pilen pulserar medan agenten tänker"
   ]
 }

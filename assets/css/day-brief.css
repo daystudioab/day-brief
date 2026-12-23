@@ -12,7 +12,6 @@
 
 	position: relative;
 	max-width: 1100px;
-	transition: min-height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 	color: var(--dbr-ink);
 	font-family: inherit;
 	font-size: 37px; /* Same as the page's running text: 37, 29 and 21 px. */
@@ -62,16 +61,6 @@
 	background-color: var(--dbr-bg);
 	background-image: linear-gradient(rgba(62, 61, 57, 0.045), rgba(62, 61, 57, 0.045));
 	background-image: linear-gradient(color-mix(in srgb, var(--dbr-ink) var(--dbr-tone), transparent), color-mix(in srgb, var(--dbr-ink) var(--dbr-tone), transparent));
-}
-
-.dbr--tone .dbr__brief {
-	border-left-color: rgba(62, 61, 57, 0.08);
-	border-left-color: color-mix(in srgb, var(--dbr-ink) 8%, transparent);
-}
-
-.dbr--tone .dbr__brief.is-inline {
-	border-top-color: rgba(62, 61, 57, 0.08);
-	border-top-color: color-mix(in srgb, var(--dbr-ink) 8%, transparent);
 }
 
 /* On a toned surface a picked option needs a little more weight to stand out. */
@@ -150,8 +139,8 @@
 /* The agent's current question. */
 .dbr__q {
 	flex: none;
-	max-width: 24em;
-	margin-bottom: 0.55em !important;
+	margin-bottom: 0.14em !important; /* The answer stands right under the question. */
+	text-wrap: balance;
 	transition: opacity 0.2s ease;
 }
 
@@ -179,7 +168,7 @@
 	flex: none;
 	flex-wrap: wrap;
 	gap: 8px;
-	margin-bottom: 0.8em;
+	margin-top: 0.85em;
 }
 
 .dbr__chips.is-in {
@@ -195,8 +184,8 @@
 	box-shadow: none;
 	color: var(--dbr-ink);
 	font: inherit;
-	font-size: var(--dbr-mid);
-	font-weight: 420;
+	font-size: calc(var(--dbr-mid) + 2px);
+	font-weight: 415;
 	line-height: 1.2;
 	letter-spacing: 0;
 	text-transform: none;
@@ -235,7 +224,7 @@
 	opacity: 1;
 }
 
-/* Still, empty boxes where the options will be, and bars where the brief's first rows will be. */
+/* Still, empty boxes where the options will be. */
 .dbr .dbr__chip.dbr__chip--empty,
 .dbr .dbr__chip.dbr__chip--empty:hover {
 	max-width: 100%;
@@ -243,21 +232,6 @@
 	background: rgba(62, 61, 57, 0.05);
 	background: color-mix(in srgb, var(--dbr-ink) 5%, transparent);
 	cursor: default;
-}
-
-.dbr__bar {
-	display: block;
-	max-width: 100%;
-	height: 1.4em;
-	background: rgba(62, 61, 57, 0.06);
-	background: color-mix(in srgb, var(--dbr-ink) 6%, transparent);
-	background-clip: content-box;
-	padding: 0.3em 0;
-}
-
-/* The answer field waits for the options, so it never moves while it is visible. */
-.dbr__ask.is-held {
-	visibility: hidden;
 }
 
 /* The input row. */
@@ -269,14 +243,12 @@
 	margin: 0;
 }
 
-/* Under a list of options the field is the second choice: the size of the options, not of the question. */
-.dbr__ask.is-small {
-	align-items: center;
-}
-
-.dbr__ask.is-small .dbr__box {
-	font-size: calc(var(--dbr-mid) + 1px);
-	letter-spacing: 0;
+/* Picked options read as the answer on one line, fading out where the line ends. */
+.dbr .dbr__ask.is-picks .dbr__input {
+	height: 1.25em !important;
+	white-space: nowrap;
+	-webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent);
+	mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent);
 }
 
 .dbr .dbr__go {
@@ -310,17 +282,9 @@
 	animation: none;
 }
 
-/* While the agent works, a cursor pulses at the start of the line. */
-.dbr.is-thinking .dbr__box::before {
-	content: "";
-	position: absolute;
-	left: -0.2em;
-	top: 0.1em;
-	width: max(1.5px, 0.045em);
-	height: 1em;
-	background: var(--dbr-ink);
-	pointer-events: none;
-	animation: dbr-wait 0.9s ease-in-out infinite;
+/* While the agent works, the arrow breathes. */
+.dbr.is-thinking .dbr__go svg {
+	animation: dbr-wait 1.2s ease-in-out infinite;
 }
 
 @keyframes dbr-caret {
@@ -328,8 +292,8 @@
 }
 
 @keyframes dbr-wait {
-	0%, 100% { opacity: 1; transform: scaleY(1); }
-	50% { opacity: 0.3; transform: scaleY(0.55); }
+	0%, 100% { opacity: 1; }
+	50% { opacity: 0.2; }
 }
 
 .dbr__box {
@@ -503,23 +467,8 @@
 	text-underline-offset: 0.2em;
 }
 
-.dbr__more {
-	display: inline-grid;
-	align-items: center;
-	justify-items: start;
-}
-
-.dbr__more > * {
-	grid-area: 1 / 1;
-	white-space: nowrap;
-}
-
-.dbr__more > .is-off {
+.dbr .dbr__next.is-off {
 	visibility: hidden;
-}
-
-.dbr__multi {
-	margin-left: 4px !important;
 }
 
 @keyframes dbr-dots {
@@ -560,59 +509,21 @@
 	color: var(--dbr-ink);
 }
 
-/* The brief: its own column inside the frame. */
-.dbr__brief {
-	flex: 0 0 34%;
-	max-width: 360px;
-	padding: var(--dbr-pad);
-	border-left: 1px solid var(--dbr-line);
-	overflow: hidden;
-	font-size: calc(var(--dbr-mid) + 1px);
-	font-weight: 420;
-	line-height: 1.4;
-	letter-spacing: 0;
-	animation: dbr-fade 0.3s ease backwards;
+/* The brief: one text under the box, in the page's own size. */
+.dbr .dbr__sum {
+	min-height: 2.4em; /* Two lines, so the page below moves once. */
+	margin: 0.6em 0 1.6em;
+	padding: 0 0.7em 0 0;
+	color: var(--dbr-muted); /* Plain wrapping: words already on the page never change line. */
 }
 
-.dbr .dbr__brief-title {
-	margin-bottom: 1em;
-	color: var(--dbr-muted);
-	font: inherit;
-	letter-spacing: inherit;
-}
-
-.dbr__dt {
-	color: var(--dbr-muted);
+.dbr__sum b {
+	color: var(--dbr-ink);
 	font-weight: inherit;
 }
 
-.dbr__dd {
-	margin-bottom: 0.8em !important;
-}
-
-.dbr__list {
-	list-style: none;
-}
-
-/* With room to the right of the box, the brief stands there, on the page itself. */
-.dbr .dbr__brief.is-outside {
-	position: absolute;
-	top: 0;
-	left: calc(100% + 40px);
-	max-width: none;
-	padding: var(--dbr-pad) 0 0;
-	border: 0;
-}
-
-/* On narrow screens the brief sits in the conversation, once it is time to send. */
-.dbr__brief.is-inline {
-	flex: none;
-	max-width: none;
-	margin-top: 1.2em;
-	padding: 1em 0 0;
-	border-top: 1px solid var(--dbr-line);
-	border-left: 0;
-	overflow: visible;
+.dbr__new {
+	animation: dbr-fade 0.6s ease backwards;
 }
 
 /* Name and email. */
@@ -753,23 +664,23 @@
 		letter-spacing: -0.2px;
 		--dbr-height: 460px;
 		--dbr-pad: 18px;
+		--dbr-mid: 15px;
 		--dbr-small: 14px;
 	}
 
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.dbr,
 	.dbr__frame {
 		transition: none;
 	}
 
 	.dbr__q.is-in,
 	.dbr__chips.is-in,
-	.dbr__brief,
+	.dbr__new,
 	.dbr__ask.is-counting::after,
 	.dbr__ph.is-typing::after,
-	.dbr.is-thinking .dbr__box::before {
+	.dbr.is-thinking .dbr__go svg {
 		animation: none;
 	}
 

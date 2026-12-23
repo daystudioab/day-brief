@@ -10,8 +10,6 @@
 	var TYPE_MS = 46;   // Per letter when writing a prompt.
 	var ERASE_MS = 20;  // Per letter when erasing it.
 	var ENTER_MS = 1250; // The sweep and the arrow, before the typing starts.
-	var BESIDE_GAP = 40; // Pixels between the box and a brief that stands beside it.
-	var BESIDE_MIN = 220; // The narrowest such brief.
 	var HOLD_MS = 2200; // How long a finished prompt stands.
 
 	var TEXTS = {
@@ -19,7 +17,6 @@
 			first_label: 'Describe your project',
 			answer_label: 'Your answer',
 			answer_ph: 'Type your answer',
-			answer_ph_own: 'Or write your own',
 			multi_hint: 'Choose one or more',
 			multi_go: 'Continue',
 			go: 'Send',
@@ -57,7 +54,6 @@
 			first_label: 'Beskriv ditt projekt',
 			answer_label: 'Ditt svar',
 			answer_ph: 'Skriv ditt svar',
-			answer_ph_own: 'Eller skriv själv',
 			multi_hint: 'Välj ett eller flera',
 			multi_go: 'Fortsätt',
 			go: 'Skicka',
@@ -120,6 +116,16 @@
 			return root.querySelector(selector);
 		};
 		var frame = $('.dbr__frame');
+		var sum = $('.dbr__sum');
+		/* A page cached before 0.4.35 has the older markup: put it right instead of failing. */
+		if (!sum) {
+			sum = document.createElement('p');
+			sum.className = 'dbr__sum';
+			sum.hidden = true;
+			sum.setAttribute('aria-live', 'polite');
+			frame.parentNode.insertBefore(sum, frame.nextSibling);
+			$('.dbr__ask').parentNode.insertBefore($('.dbr__chips'), $('.dbr__ask').nextSibling);
+		}
 		var scroller = $('.dbr__scroll');
 		var log = $('.dbr__log');
 		var question = $('.dbr__q');
@@ -129,9 +135,6 @@
 		var ph = $('.dbr__ph');
 		var go = $('.dbr__go');
 		var status = $('.dbr__status');
-		var briefBox = $('.dbr__brief');
-		var briefTitle = $('.dbr__brief-title');
-		var rows = $('.dbr__rows');
 		var contact = $('.dbr__contact');
 		var sendBtn = $('.dbr__send');
 		var done = $('.dbr__done');
@@ -179,12 +182,6 @@
 			var top = frame.getBoundingClientRect().top;
 			var pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
 			var low = lowest(scroller);
-			var beside = briefBox.classList.contains('is-outside');
-			/* Beside the box the brief sets no height for it, but the page below keeps clear of it. */
-			root.style.minHeight = beside && !briefBox.hidden ? briefBox.offsetHeight + 'px' : '';
-			if (!briefBox.hidden && !beside && !briefBox.classList.contains('is-inline')) {
-				low = Math.max(low, lowest(briefBox));
-			}
 			if (!low) {
 				return;
 			}
@@ -198,7 +195,7 @@
 		function reserve() {
 			var size = parseFloat(getComputedStyle(root).fontSize) || 21;
 			var pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
-			tall = Math.max(tall, Math.ceil(2 * pad + (narrow.matches ? 6.2 * size + 88 : 5 * size + 40)));
+			tall = Math.max(tall, Math.ceil(2 * pad + (narrow.matches ? 6.2 * size + 88 : 2.6 * size + 80)));
 			fit();
 		}
 		var fitSoon = 0;
@@ -211,7 +208,6 @@
 		}
 		window.addEventListener('resize', function () {
 			tall = 0;
-			placeBrief();
 			refit();
 		});
 		window.addEventListener('load', refit);
@@ -219,31 +215,6 @@
 			document.fonts.ready.then(refit);
 		}
 
-
-		/*
-		 * Where the brief goes. With free room to the right of the box it stands there, on the page itself.
-		 * Without it, it is a column in the frame. On phones it joins the conversation at the end.
-		 */
-		var place = '';
-		function placeBrief() {
-			var room = document.documentElement.clientWidth - root.getBoundingClientRect().right - BESIDE_GAP - 25;
-			var next = narrow.matches ? 'inline' : config.outside && room >= BESIDE_MIN ? 'outside' : 'column';
-			briefBox.style.width = next === 'outside' ? Math.min(340, Math.floor(room)) + 'px' : '';
-			if (next === place) {
-				return;
-			}
-			place = next;
-			briefBox.classList.toggle('is-inline', next === 'inline');
-			briefBox.classList.toggle('is-outside', next === 'outside');
-			if (next === 'inline') {
-				scroller.insertBefore(briefBox, contact);
-			} else {
-				(next === 'outside' ? root : frame).appendChild(briefBox);
-			}
-			if (brief) {
-				renderBrief();
-			}
-		}
 
 		function applyTexts() {
 			t = TEXTS[lang];
@@ -253,20 +224,14 @@
 			input.setAttribute('aria-label', messages.length ? t.answer_label : t.first_label);
 			go.setAttribute('aria-label', t.go);
 			skipBtn.textContent = t.skip;
-			briefTitle.textContent = finished ? t.brief_ready : t.brief;
 			done.textContent = t.done;
 			aiNote.hidden = true;
 			if (brief) {
 				renderBrief();
 			}
 			if (messages.length) {
-				showPlaceholder(answerPrompt());
+				showPlaceholder(t.answer_ph);
 			}
-		}
-
-		/* With options on screen, writing is the second choice, and the field says so. */
-		function answerPrompt() {
-			return shown.list.length ? t.answer_ph_own : t.answer_ph;
 		}
 
 		function say(message, isError) {
@@ -468,6 +433,7 @@
 		});
 
 		input.addEventListener('input', function () {
+			ask.classList.remove('is-picks');
 			grow();
 			syncPlaceholder();
 			if (input.value.trim().length) {
@@ -693,7 +659,7 @@
 		/*
 		 * Between two questions nothing moves. While the agent works, the answered question and its
 		 * options stay where they are, dimmed. The next question takes their place in one go, with
-		 * empty boxes where its options will be. The options and the answer field come together.
+		 * the field right under it and empty boxes where its options will be.
 		 */
 		var shown = { list: [], multi: false };
 		var revealed = false;
@@ -709,7 +675,7 @@
 			}
 			revealed = true;
 			clearField();
-			ask.classList.add('is-held');
+			showPlaceholder(''); // It depends on the options, so it comes with them.
 			showQuestion(text);
 			chips.textContent = '';
 			chips.classList.remove('is-in');
@@ -724,7 +690,7 @@
 		}
 
 		function clearField() {
-			ask.classList.remove('is-sent');
+			ask.classList.remove('is-sent', 'is-picks');
 			input.value = '';
 			grow();
 			syncPlaceholder();
@@ -743,7 +709,6 @@
 
 		function showChips(list, multi) {
 			shown = { list: list || [], multi: !!multi };
-			ask.classList.remove('is-held');
 			chips.classList.remove('is-in');
 			if (!reduce) {
 				void chips.offsetWidth;
@@ -768,6 +733,7 @@
 						});
 						picked = [];
 						chip.classList.add('is-picked');
+						ask.classList.add('is-picks');
 						input.value = label;
 						submitAnswer();
 						return;
@@ -779,16 +745,16 @@
 						picked.splice(at, 1);
 					}
 					chip.setAttribute('aria-pressed', at === -1 ? 'true' : 'false');
+					/* What is picked reads as the answer, on one line, so the options below stay put. */
+					ask.classList.toggle('is-picks', picked.length > 0);
 					input.value = picked.join(', ');
 					grow();
 					syncPlaceholder();
 					/* Several picks are allowed: nothing is sent until the visitor says so. */
 					go.classList.toggle('is-off', !picked.length);
-					hint.classList.toggle('is-off', !!picked.length);
 				});
 				chips.appendChild(chip);
 			});
-			var hint = el('span', 'dbr__note dbr__multi', t.multi_hint);
 			var go = el('button', 'dbr__chip dbr__next', t.multi_go + ' \u2192');
 			go.type = 'button';
 			go.classList.add('is-off');
@@ -798,39 +764,14 @@
 				}
 			});
 			if (multi && chips.children.length) {
-				/* The hint and Continue share one place, so the row below never moves when they change. */
-				var more = el('span', 'dbr__more');
-				more.appendChild(hint);
-				more.appendChild(go);
-				chips.appendChild(more);
+				chips.appendChild(go); // Its place is there from the start, so nothing moves when it shows.
 			}
 			chips.hidden = !chips.children.length;
-			ask.classList.toggle('is-small', shown.list.length > 0);
 			if (messages.length) {
-				showPlaceholder(answerPrompt());
+				showPlaceholder(shown.multi && shown.list.length ? t.multi_hint : t.answer_ph);
 			}
 			grow();
 			syncPlaceholder();
-		}
-
-		/* The brief's column opens with the first message: its first two rows, still empty. */
-		function openBrief() {
-			if (narrow.matches || brief) {
-				return;
-			}
-			placeBrief();
-			rows.textContent = '';
-			[[t.project, 5.5], [t.goal, 9]].forEach(function (row) {
-				rows.appendChild(el('dt', 'dbr__dt', row[0]));
-				var dd = el('dd', 'dbr__dd');
-				var bar = el('span', 'dbr__bar');
-				bar.style.width = row[1] + 'em';
-				bar.setAttribute('aria-hidden', 'true');
-				dd.appendChild(bar);
-				rows.appendChild(dd);
-			});
-			briefTitle.textContent = t.brief;
-			briefBox.hidden = false;
 		}
 
 		/* A first guess at the visitor's language, so the waiting state reads right. The server decides. */
@@ -846,37 +787,56 @@
 			return sv === en ? lang : sv > en ? 'sv' : 'en';
 		}
 
-		function renderBrief() {
-			rows.textContent = '';
-			var add = function (label, value) {
-				if (!value || (Array.isArray(value) && !value.length)) {
-					return;
-				}
-				rows.appendChild(el('dt', 'dbr__dt', label));
-				var dd = el('dd', 'dbr__dd');
-				if (Array.isArray(value)) {
-					var list = el('ul', 'dbr__list');
-					value.forEach(function (item) {
-						list.appendChild(el('li', '', item));
-					});
-					dd.appendChild(list);
-				} else {
-					dd.textContent = value;
-				}
-				rows.appendChild(dd);
-			};
-			/* Project types are stored by their English names; a Swedish visitor sees the Swedish ones. */
+		/*
+		 * The brief is one text under the box that grows with every answer: what the visitor has said is
+		 * dark, the words between are muted. Only the new part fades in.
+		 */
+		var told = '';
+
+		function briefText() {
+			if (brief.sentence) {
+				return brief.sentence;
+			}
+			/* No usable text from the agent: the facts, each as its own short sentence. */
 			var names = (brief.project_types || []).map(function (name) {
 				return lang === 'sv' && config.sv && config.sv[name] ? config.sv[name] : name;
 			});
-			add(t.project, names); // One per line, so "E-handel" never breaks at its hyphen.
-			add(t.goal, brief.goal);
-			add(t.scope, brief.scope || []);
-			add(t.timeline, brief.timeline);
-			add(t.budget, brief.budget);
-			briefTitle.textContent = finished ? t.brief_ready : t.brief;
-			var sending = finished;
-			briefBox.hidden = !rows.children.length || (narrow.matches && !sending);
+			return [names.join(', '), (brief.scope || []).join(', '), brief.timeline, brief.budget].filter(Boolean).map(function (fact) {
+				return '*' + fact.replace(/[*]/g, '').replace(/[.]+$/, '') + '*.';
+			}).join(' ');
+		}
+
+		function renderBrief() {
+			var text = briefText();
+			if (text === told) {
+				return;
+			}
+			/* Both texts, word by word with their tone; the shared beginning stays as it is. */
+			var split = function (value) {
+				var strong = false;
+				var out = [];
+				value.split('*').forEach(function (part) {
+					(part.match(/\s+|[^\s]+/g) || []).forEach(function (word) {
+						out.push({ word: word, strong: strong });
+					});
+					strong = !strong;
+				});
+				return out;
+			};
+			var before = split(told);
+			var after = split(text);
+			var same = 0;
+			while (same < before.length && same < after.length && before[same].word === after[same].word && before[same].strong === after[same].strong) {
+				same++;
+			}
+			sum.textContent = '';
+			var fresh = el('span', reduce ? '' : 'dbr__new');
+			after.forEach(function (item, index) {
+				(index < same ? sum : fresh).appendChild(item.strong ? el('b', '', item.word) : document.createTextNode(item.word));
+			});
+			sum.appendChild(fresh);
+			told = text;
+			sum.hidden = false;
 		}
 
 		/* The last two questions, name and email, are asked in the same box. They never go to the agent. */
@@ -992,7 +952,7 @@
 				}
 			}
 			addToLog(asked, text);
-			showPlaceholder(answerPrompt());
+			showPlaceholder(t.answer_ph);
 			input.setAttribute('aria-label', t.answer_label);
 			say('');
 
@@ -1010,7 +970,7 @@
 			dimOld();
 			setBusy(true);
 			if (first) {
-				openBrief();
+				sum.hidden = false; // Its room opens together with the box, so the page below moves once.
 				reserve();
 			}
 			askAgent(reveal)
@@ -1060,10 +1020,10 @@
 						chip.classList.remove('is-picked');
 					});
 					if (!brief) {
-						briefBox.hidden = true;
+						sum.hidden = true;
 						tall = 0;
 					}
-					ask.classList.remove('is-sent', 'is-held');
+					ask.classList.remove('is-sent');
 					input.value = text;
 					grow();
 					syncPlaceholder();
@@ -1091,10 +1051,6 @@
 		/* Send                                                             */
 		/* ---------------------------------------------------------------- */
 
-		if (narrow.addEventListener) {
-			narrow.addEventListener('change', placeBrief);
-		}
-		placeBrief();
 		applyTexts();
 		if (!startEntrance()) {
 			startRotation();
