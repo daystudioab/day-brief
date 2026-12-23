@@ -520,10 +520,15 @@
 
 /* The brief: one text under the box, in the page's own size, when everything is sent. */
 .dbr .dbr__sum {
-	margin: 0.6em 0 1.6em;
-	padding: 0 0.7em 0 0;
+	padding: 0 0 1.2em; /* Padding, not margin: it counts in the height the script locks. */
 	color: var(--dbr-muted);
-	text-wrap: pretty;
+}
+
+.dbr .dbr__sum.is-over {
+	position: absolute;
+	top: 0;
+	right: 0;
+	left: 0;
 }
 
 .dbr__sum b {
@@ -531,8 +536,63 @@
 	font-weight: inherit;
 }
 
-.dbr__new {
-	animation: dbr-fade 0.6s ease backwards;
+.dbr__say {
+	display: block;
+}
+
+.dbr__say + .dbr__say {
+	margin-top: 0.55em;
+}
+
+.dbr__unseen {
+	visibility: hidden;
+}
+
+/* Takes no room of its own, so it never moves a letter. */
+.dbr__caret {
+	position: relative;
+}
+
+.dbr__caret::after {
+	content: "";
+	position: absolute;
+	left: 0.05em;
+	bottom: 0.02em;
+	width: max(1.5px, 0.045em);
+	height: 1em;
+	background: var(--dbr-ink);
+}
+
+.dbr__caret.is-idle::after {
+	animation: dbr-caret 0.9s steps(1, end) infinite;
+}
+
+.dbr__sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+/* The surface leaves the way it came in: from left to right. */
+.dbr.is-leaving {
+	transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s; /* After the surface has gone. */
+}
+
+.dbr.is-leaving .dbr__frame {
+	animation: dbr-leave 0.65s cubic-bezier(0.45, 0, 0.15, 1) both;
+}
+
+.dbr.is-leaving .dbr__main {
+	opacity: 0;
+	transition: opacity 0.2s ease;
+}
+
+@keyframes dbr-leave {
+	from { clip-path: inset(0 0 0 0); }
+	to { clip-path: inset(0 0 0 100%); }
 }
 
 /* Name and email. */
@@ -690,7 +750,6 @@
 
 	.dbr__q.is-in,
 	.dbr__chips.is-in,
-	.dbr__new,
 	.dbr__ask.is-counting::after,
 	.dbr__ph.is-typing::after,
 	.dbr.is-thinking .dbr__go svg {

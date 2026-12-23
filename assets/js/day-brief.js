@@ -10,6 +10,9 @@
 	var TYPE_MS = 46;   // Per letter when writing a prompt.
 	var ERASE_MS = 20;  // Per letter when erasing it.
 	var ENTER_MS = 1250; // The sweep and the arrow, before the typing starts.
+	var LEAVE_MS = 700; // The surface leaves before the thanks is typed.
+	var SAY_MS = 21; // Per letter in the thanks and the brief.
+	var END_MS = 900; // From the last letter until the page comes back.
 	var HOLD_MS = 2200; // How long a finished prompt stands.
 
 	var TEXTS = {
@@ -226,9 +229,6 @@
 			skipBtn.textContent = t.skip;
 			done.textContent = t.done;
 			aiNote.hidden = true;
-			if (brief) {
-				renderBrief();
-			}
 			if (messages.length) {
 				showPlaceholder(t.answer_ph);
 			}
@@ -465,12 +465,14 @@
 			setFocus(root.contains(event.target));
 		});
 		document.addEventListener('pointerdown', function (event) {
-			if (!root.contains(event.target)) {
+			if (ending) {
+				ending(); // A click during the ending shows all of it at once.
+			} else if (!root.contains(event.target)) {
 				setFocus(false);
 			}
 		});
 		root.addEventListener('keydown', function (event) {
-			if (event.key === 'Escape') {
+			if (event.key === 'Escape' && !ending) {
 				setFocus(false);
 			}
 		});
@@ -867,8 +869,6 @@
 		 * When everything is sent the brief stands under the box as one text, a receipt: what the visitor
 		 * has said is dark, the words between are muted.
 		 */
-		var told = '';
-
 		function briefText() {
 			if (brief.sentence) {
 				return brief.sentence;
@@ -882,40 +882,121 @@
 			}).join(' ');
 		}
 
-		function renderBrief() {
-			if (stage !== 'sent') {
-				return;
-			}
-			var text = briefText();
-			if (text === told) {
-				return;
-			}
-			/* Both texts, word by word with their tone; the shared beginning stays as it is. */
-			var split = function (value) {
+		/*
+		 * The ending. The surface leaves to the right, then the thanks and the brief are typed straight on
+		 * the page, at its left edge. The whole text is laid out from the start, unseen, so no line moves
+		 * while it is typed. After a short pause the rest of the page comes back.
+		 */
+		var ending = null;
+
+		function showReceipt(thanks) {
+			var parts = [];
+			var line = function (text) {
+				var row = el('span', 'dbr__say');
 				var strong = false;
-				var out = [];
-				value.split('*').forEach(function (part) {
-					(part.match(/\s+|[^\s]+/g) || []).forEach(function (word) {
-						out.push({ word: word, strong: strong });
-					});
+				text.split('*').forEach(function (part) {
+					if (part) {
+						var node = el(strong ? 'b' : 'span');
+						parts.push({ node: node, text: part });
+						row.appendChild(node);
+					}
 					strong = !strong;
 				});
-				return out;
+				return row;
 			};
-			var before = split(told);
-			var after = split(text);
-			var same = 0;
-			while (same < before.length && same < after.length && before[same].word === after[same].word && before[same].strong === after[same].strong) {
-				same++;
+			var told = briefText();
+			var shownText = el('span', 'dbr__typed');
+			shownText.setAttribute('aria-hidden', 'true');
+			shownText.appendChild(line('*' + thanks + '*'));
+			if (told) {
+				var second = parts.length;
+				shownText.appendChild(line(told));
+				parts[second].pause = true;
 			}
+			/* Screen readers get the whole text at once. */
 			sum.textContent = '';
-			var fresh = el('span', reduce ? '' : 'dbr__new');
-			after.forEach(function (item, index) {
-				(index < same ? sum : fresh).appendChild(item.strong ? el('b', '', item.word) : document.createTextNode(item.word));
+			sum.appendChild(el('span', 'dbr__sr', thanks + ' ' + told.replace(/[*]/g, '')));
+			sum.appendChild(shownText);
+
+			var caret = el('span', 'dbr__caret');
+			var at = 0;
+			var pos = 0;
+			var paint = function (part, count) {
+				part.node.textContent = part.text.slice(0, count);
+				if (count < part.text.length) {
+					part.node.appendChild(el('span', 'dbr__unseen', part.text.slice(count)));
+				}
+			};
+			var over = false;
+			var finishNow = function () {
+				if (over) {
+					return;
+				}
+				over = true;
+				ending = null;
+				clearTimeout(timer);
+				parts.forEach(function (part) {
+					paint(part, part.text.length);
+				});
+				if (caret.parentNode) {
+					caret.parentNode.removeChild(caret);
+				}
+				frame.hidden = true;
+				sum.hidden = false;
+				sum.classList.remove('is-over');
+				root.classList.remove('is-leaving');
+				root.style.height = '';
+				setFocus(false);
+			};
+			var timer = null;
+			var type = function () {
+				var part = parts[at];
+				if (!part) {
+					caret.classList.add('is-idle');
+					timer = setTimeout(finishNow, END_MS);
+					return;
+				}
+				pos++;
+				paint(part, pos);
+				part.node.insertBefore(caret, part.node.childNodes[1] || null);
+				var last = part.text.charAt(pos - 1);
+				var wait = SAY_MS + Math.random() * SAY_MS * 0.6;
+				if (pos >= part.text.length) {
+					at++;
+					pos = 0;
+					if (parts[at] && parts[at].pause) {
+						wait = 520;
+					}
+				} else if (last === '.' || last === ',') {
+					wait += 130;
+				}
+				timer = setTimeout(type, wait);
+			};
+
+			ending = finishNow;
+			if (reduce) {
+				finishNow();
+				return;
+			}
+			parts.forEach(function (part) {
+				paint(part, 0);
 			});
-			sum.appendChild(fresh);
-			told = text;
+			/* Over the box while it leaves, so the height it needs is known before the page moves. */
+			root.style.height = root.offsetHeight + 'px';
 			sum.hidden = false;
+			sum.classList.add('is-over');
+			var room = sum.offsetHeight;
+			void root.offsetWidth;
+			root.classList.add('is-leaving');
+			root.style.height = Math.ceil(room) + 'px';
+			if (root.getBoundingClientRect().top < 0) {
+				root.scrollIntoView({ block: 'center', behavior: 'smooth' });
+			}
+			timer = setTimeout(function () {
+				frame.hidden = true;
+				sum.classList.remove('is-over');
+				timer = setTimeout(type, 150);
+			}, LEAVE_MS);
 		}
 
 		/* The last two questions, name and email, are asked in the same box. They never go to the agent. */
@@ -940,9 +1021,6 @@
 			grow();
 			syncPlaceholder();
 			say('');
-			if (brief) {
-				renderBrief();
-			}
 			input.focus({ preventScroll: true });
 			stick();
 		}
@@ -961,17 +1039,7 @@
 						throw res;
 					}
 					stage = 'sent';
-					question.textContent = t.thanks.replace('%s', person.name.split(/\s+/)[0]);
-					[chips, ask, aiNote].forEach(function (node) {
-						node.hidden = true;
-					});
-					/* The confirmation is the first thing in the box: show it, with the brief below. */
-					scroller.scrollTop = 0;
-					markScrolled();
-					tall = 0; // The one time the box shrinks: back to a single line, with the receipt below.
-					renderBrief();
-					stick();
-					setFocus(false);
+					showReceipt(t.thanks.replace('%s', person.name.split(/\s+/)[0].replace(/[*]/g, '')));
 				})
 				.catch(function (res) {
 					setBusy(false);
@@ -1070,7 +1138,6 @@
 						applyTexts();
 					}
 					if (step.done) {
-						renderBrief();
 						finish();
 						return;
 					}
@@ -1080,7 +1147,6 @@
 						question.textContent = step.message;
 					}
 					showChips(step.suggestions, step.multi);
-					renderBrief();
 					input.focus({ preventScroll: true });
 					stick();
 				})

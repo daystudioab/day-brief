@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.38** – Avslutningen: ytan sveper bort, tacket och sammanfattningen skrivs ut direkt på sidan och därefter tonas resten av sidan upp.
 - **0.4.37** – Sammanfattningen visas först när allt är skickat, och rutan krymper då till en rad. Resten av sidan tonas ner medan rutan används; styrkan ställs in i widgeten.
 - **0.4.36** – Frågorna räknar inte längre upp samma saker som alternativen under.
 - **0.4.35** – Briefen är en mening under rutan som växer med varje svar. Svaret står direkt under frågan i full storlek, alternativen under det. Kortare frågor.
