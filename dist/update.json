@@ -1,13 +1,12 @@
 {
-  "version": "0.4.35",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.35.zip",
-  "sha256": "95e85bb2e4c7ac456d7f76e0d738c31b12c862b32934b9ae354bb370665f7be2",
+  "version": "0.4.36",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.36.zip",
+  "sha256": "b8e814eb06718c330511f62101d1bd5cd4c3f49eb17cca12a0631a7e674242e5",
   "requires": "6.0",
   "requires_php": "7.4",
-  "date": "2026-12-23",
+  "date": "2026-12-24",
   "changes": [
-    "Briefen är en mening under rutan som växer med varje svar",
-    "Svaret står direkt under frågan i full storlek, alternativen under det",
-    "Kortare frågor, och pilen pulserar medan agenten tänker"
+    "Frågorna räknar inte längre upp samma saker som alternativen under",
+    "Briefen är en mening under rutan, och svaret står direkt under frågan i full storlek (0.4.35)"
   ]
 }

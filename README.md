@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.36** – Frågorna räknar inte längre upp samma saker som alternativen under.
 - **0.4.35** – Briefen är en mening under rutan som växer med varje svar. Svaret står direkt under frågan i full storlek, alternativen under det. Kortare frågor.
 - **0.4.34** – Briefen står till höger om rutan när det finns plats. Agenten frågar inte om det besökaren redan har sagt, briefen upprepar sig inte, och fältet är mindre när det finns svarsalternativ.
 - **0.4.33** – Rutan sveper in från vänster när den syns, sedan kommer pilen och texten. Kan stängas av i widgeten.
