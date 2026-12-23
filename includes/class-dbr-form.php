@@ -36,6 +36,7 @@ class Form {
 				'compact' => '1',
 				'surface' => 'frame',
 				'reveal'  => '1',
+				'dim'     => '25',
 			),
 			$atts,
 			'day_brief'
@@ -46,6 +47,7 @@ class Form {
 				'mix'  => ! in_array( strtolower( (string) $atts['mix'] ), array( '0', 'no', 'false' ), true ),
 				'compact' => ! in_array( strtolower( (string) $atts['compact'] ), array( '0', 'no', 'false' ), true ),
 				'tone'    => 'tone' === strtolower( (string) $atts['surface'] ),
+				'dim'     => $atts['dim'],
 				'reveal'  => ! in_array( strtolower( (string) $atts['reveal'] ), array( '0', 'no', 'false' ), true ),
 			)
 		);
@@ -70,6 +72,7 @@ class Form {
 			'ai'   => Options::ai_enabled(),
 			'lang' => $lang,
 			'mix'  => ! isset( $args['mix'] ) || (bool) $args['mix'],
+			'dim'    => isset( $args['dim'] ) && is_numeric( $args['dim'] ) ? max( 0, min( 100, (int) $args['dim'] ) ) : 25,
 			'reveal' => ! isset( $args['reveal'] ) || (bool) $args['reveal'],
 			'sv'   => (object) Options::swedish_names(),
 			'ph'   => array(

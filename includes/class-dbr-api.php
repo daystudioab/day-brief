@@ -294,7 +294,7 @@ class Api {
 		return array(
 			'model'       => (string) Options::get( 'model' ),
 			'max_tokens'  => 600,
-			'system'      => self::system_prompt( self::visitor_turns( $messages ), self::visitor_lang( $messages ) ),
+			'system'      => self::system_prompt( self::visitor_turns( $messages ), self::visitor_lang( $messages ), self::visitor_turns( $messages ) >= self::MAX_TURNS || self::budget_asked( $messages ) ),
 			'tools'       => array( self::tool_schema() ),
 			'tool_choice' => array(
 				'type' => 'tool',
@@ -435,7 +435,7 @@ class Api {
 		exit;
 	}
 
-	private static function system_prompt( $turn, $lang = 'en' ) {
+	private static function system_prompt( $turn, $lang = 'en', $final = false ) {
 		$sv = 'sv' === $lang;
 		$lines   = array();
 		$budgets = Options::budgets();
@@ -480,9 +480,9 @@ class Api {
 				'- project_types are fixed labels: copy the service names above exactly.' . ( $sv ? ' Every other field of the brief is in Swedish, with no English words ("Webbutik", not "Online store").' : '' ),
 				'- Never state or estimate a price yourself, and never promise a delivery date. If asked, say the studio returns with a quote.',
 				'- brief: a very short summary, updated every turn from everything the visitor has said. project_types only from the service names above. goal is a phrase of at most eight words, not a full sentence. scope is at most five deliverables or features the visitor has asked for or accepted, each two or three words. timeline and budget are at most four words each, and empty until the visitor has given them. Use only what the visitor said. Each fact stands in one field only: goal says what they want to achieve or for whom, never the same thing as project_types in other words, and is empty until you know more than the type of project; scope lists only what neither project_types nor goal already says, and is empty when there is nothing more.',
-				'- brief.sentence: the same brief as running text, read by the visitor under the box. One short sentence, or two, at most 28 words in all, in the visitor\'s language and in natural prose, without labels or lists. Put asterisks around each thing the visitor has told you and leave the words between them bare, like this: ' . ( $sv
+				'- brief.sentence: the same brief as running text, read by the visitor as a receipt when everything is sent. One short sentence, or two, at most 28 words in all, in the visitor\'s language and in natural prose, without labels or lists. Put asterisks around each thing the visitor has told you and leave the words between them bare, like this: ' . ( $sv
 					? '"En ny *hemsida* med *produkter* och *bokning*, klar *inom tre månader*. Budget runt *80 000 kronor*."'
-					: '"A new *website* with *products* and *booking*, live *within three months*. Budget around *8,000 euros*."' ) . ' Leave out what is not known yet; do not mention that it is missing, except a budget the visitor has said they do not know. Keep the earlier wording from turn to turn and add to it, so that the text grows. Write amounts with the digits the visitor used.',
+					: '"A new *website* with *products* and *booking*, live *within three months*. Budget around *8,000 euros*."' ) . ' Leave out what is not known; do not mention that it is missing, except a budget the visitor has said they do not know. Write amounts with the digits the visitor used. ' . ( $final ? 'This is the last turn: write it now.' : 'The visitor sees it only at the end: leave it as an empty string unless you set done to true in this turn.' ),
 				'- Never ask for a name, an email address, a phone number or any other contact detail, and never ask who they are. The box collects that by itself when you set done to true.',
 				'- Plan your questions. Two or three about the need and the scope are enough; then ask the deadline, then the budget. By visitor message 5 you must have asked about both the deadline and the budget.',
 				'- Budget takes one question and is the last one. When the visitor has answered it with a figure, a range, or by saying they do not know, set done to true in that same turn. Never ask about the budget twice.',
@@ -637,6 +637,15 @@ class Api {
 		if ( '' === $sentence || '' === self::clean_budget( str_replace( '*', '', self::cut( $sentence, 300 ) ), $messages, 300 ) ) {
 			return '';
 		}
+		/* 15000 reads as 15 000 in Swedish and 15,000 in English. */
+		$mark     = 'sv' === self::visitor_lang( $messages ) ? "\u{00A0}" : ',';
+		$sentence = preg_replace_callback(
+			'/(?<![\d.,])\d{5,9}(?![\d.,]*\d)/u',
+			function ( $match ) use ( $mark ) {
+				return number_format( (int) $match[0], 0, '', $mark );
+			},
+			$sentence
+		);
 		return 0 === substr_count( $sentence, '*' ) % 2 ? $sentence : str_replace( '*', '', $sentence );
 	}
 

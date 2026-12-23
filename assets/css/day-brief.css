@@ -509,12 +509,21 @@
 	color: var(--dbr-ink);
 }
 
-/* The brief: one text under the box, in the page's own size. */
+/* The rest of the page while the box is in use. Wins over opacity set by scroll animations. */
+.dbr-dimmable {
+	transition: opacity 0.6s ease !important;
+}
+
+.dbr-dimmed {
+	opacity: var(--dbr-dim, 0.25) !important;
+}
+
+/* The brief: one text under the box, in the page's own size, when everything is sent. */
 .dbr .dbr__sum {
-	min-height: 2.4em; /* Two lines, so the page below moves once. */
 	margin: 0.6em 0 1.6em;
 	padding: 0 0.7em 0 0;
-	color: var(--dbr-muted); /* Plain wrapping: words already on the page never change line. */
+	color: var(--dbr-muted);
+	text-wrap: pretty;
 }
 
 .dbr__sum b {
@@ -671,6 +680,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.dbr-dimmable {
+		transition: none !important;
+	}
+
 	.dbr__frame {
 		transition: none;
 	}

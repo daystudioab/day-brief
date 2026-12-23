@@ -112,6 +112,16 @@ class Widget extends Widget_Base {
 			)
 		);
 		$this->add_control(
+			'dim',
+			array(
+				'label'       => 'Resten av sidan när rutan används (%)',
+				'type'        => Controls_Manager::SLIDER,
+				'range'       => array( 'px' => array( 'min' => 0, 'max' => 100, 'step' => 5 ) ),
+				'default'     => array( 'size' => 25 ),
+				'description' => 'Hur synlig resten av sidan är medan någon skriver i rutan. 100 stänger av nedtoningen.',
+			)
+		);
+		$this->add_control(
 			'reveal',
 			array(
 				'label'        => 'Svep in när rutan syns',
@@ -217,6 +227,7 @@ class Widget extends Widget_Base {
 				'mix'             => ! isset( $settings['mix'] ) || 'yes' === $settings['mix'],
 				'compact'         => ! isset( $settings['compact'] ) || 'yes' === $settings['compact'],
 				'tone'            => isset( $settings['surface'] ) && 'tone' === $settings['surface'],
+				'dim'             => isset( $settings['dim']['size'] ) ? $settings['dim']['size'] : 25,
 				'reveal'          => ! isset( $settings['reveal'] ) || 'yes' === $settings['reveal'],
 				'placeholders_en' => isset( $settings['placeholders_en'] ) ? $settings['placeholders_en'] : '',
 				'placeholders_sv' => isset( $settings['placeholders_sv'] ) ? $settings['placeholders_sv'] : '',

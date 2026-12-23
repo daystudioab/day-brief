@@ -1,12 +1,13 @@
 {
-  "version": "0.4.36",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.36.zip",
-  "sha256": "b8e814eb06718c330511f62101d1bd5cd4c3f49eb17cca12a0631a7e674242e5",
+  "version": "0.4.37",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.37.zip",
+  "sha256": "fe12c2a001b0ace7de84ecd6816de51c810025996fcc40b54c1a2471b6d9c320",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-24",
   "changes": [
-    "Frågorna räknar inte längre upp samma saker som alternativen under",
-    "Briefen är en mening under rutan, och svaret står direkt under frågan i full storlek (0.4.35)"
+    "Resten av sidan tonas ner till 25 procent medan rutan används, inställbart i widgeten",
+    "Sammanfattningen visas först när allt är skickat, och rutan krymper då till en rad",
+    "Belopp skrivs 15 000 i stället för 15000"
   ]
 }

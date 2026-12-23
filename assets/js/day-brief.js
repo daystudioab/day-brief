@@ -407,7 +407,83 @@
 			return true;
 		}
 
-		root.addEventListener('click', function () {
+		/*
+		 * Focus: while the box is in use, the rest of the page steps back. Everything beside the box, at
+		 * every level up to the body, is dimmed. A click outside, Escape, moving on with the keyboard,
+		 * scrolling the box out of view, or sending the brief brings the page back.
+		 */
+		var dimmed = [];
+		var focused = false;
+		var restore = null;
+
+		function inView() {
+			var box = frame.getBoundingClientRect();
+			return box.bottom > 0 && box.top < window.innerHeight;
+		}
+
+		function setFocus(on) {
+			var level = Number(config.dim);
+			if (on === focused || (on && (!(level < 100) || stage === 'sent' || !inView() || document.body.classList.contains('elementor-editor-active')))) {
+				return;
+			}
+			focused = on;
+			clearTimeout(restore);
+			if (on) {
+				document.documentElement.style.setProperty('--dbr-dim', String(Math.max(0, level) / 100));
+				dimmed.forEach(function (node) {
+					node.classList.remove('dbr-dimmable');
+				});
+				dimmed = [];
+				for (var node = root; node.parentElement && node !== document.body; node = node.parentElement) {
+					Array.prototype.forEach.call(node.parentElement.children, function (other) {
+						if (other !== node && other.id !== 'wpadminbar' && !/^(SCRIPT|STYLE|LINK|NOSCRIPT|TEMPLATE)$/.test(other.tagName)) {
+							dimmed.push(other);
+						}
+					});
+				}
+				dimmed.forEach(function (node) {
+					node.classList.add('dbr-dimmable');
+				});
+				void root.offsetWidth; // Start from the page as it is.
+				dimmed.forEach(function (node) {
+					node.classList.add('dbr-dimmed');
+				});
+				return;
+			}
+			dimmed.forEach(function (node) {
+				node.classList.remove('dbr-dimmed');
+			});
+			restore = setTimeout(function () {
+				dimmed.forEach(function (node) {
+					node.classList.remove('dbr-dimmable');
+				});
+				dimmed = [];
+			}, 800);
+		}
+
+		document.addEventListener('focusin', function (event) {
+			setFocus(root.contains(event.target));
+		});
+		document.addEventListener('pointerdown', function (event) {
+			if (!root.contains(event.target)) {
+				setFocus(false);
+			}
+		});
+		root.addEventListener('keydown', function (event) {
+			if (event.key === 'Escape') {
+				setFocus(false);
+			}
+		});
+		window.addEventListener('scroll', function () {
+			if (focused && !inView()) {
+				setFocus(false);
+			}
+		}, { passive: true });
+
+		root.addEventListener('click', function (event) {
+			if (frame.contains(event.target)) {
+				setFocus(true);
+			}
 			if (entrance) {
 				input.focus({ preventScroll: true });
 			}
@@ -788,8 +864,8 @@
 		}
 
 		/*
-		 * The brief is one text under the box that grows with every answer: what the visitor has said is
-		 * dark, the words between are muted. Only the new part fades in.
+		 * When everything is sent the brief stands under the box as one text, a receipt: what the visitor
+		 * has said is dark, the words between are muted.
 		 */
 		var told = '';
 
@@ -807,6 +883,9 @@
 		}
 
 		function renderBrief() {
+			if (stage !== 'sent') {
+				return;
+			}
 			var text = briefText();
 			if (text === told) {
 				return;
@@ -889,6 +968,10 @@
 					/* The confirmation is the first thing in the box: show it, with the brief below. */
 					scroller.scrollTop = 0;
 					markScrolled();
+					tall = 0; // The one time the box shrinks: back to a single line, with the receipt below.
+					renderBrief();
+					stick();
+					setFocus(false);
 				})
 				.catch(function (res) {
 					setBusy(false);
@@ -970,7 +1053,6 @@
 			dimOld();
 			setBusy(true);
 			if (first) {
-				sum.hidden = false; // Its room opens together with the box, so the page below moves once.
 				reserve();
 			}
 			askAgent(reveal)
