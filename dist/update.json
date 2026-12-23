@@ -1,12 +1,13 @@
 {
-  "version": "0.4.33",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.33.zip",
-  "sha256": "84a024aafbb94dd74d3b3edd224f4ff54b2033692f08cb60f99502797bba4b2f",
+  "version": "0.4.34",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.34.zip",
+  "sha256": "5ddcc98980be3dc7338e5b601920add35f9396caf8583d387d45df681c568b9e",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-23",
   "changes": [
-    "Rutan sveper in från vänster när den syns, sedan kommer pilen och texten",
-    "Ny inställning i widgeten: Svep in när rutan syns"
+    "Briefen står till höger om rutan när det finns plats",
+    "Agenten frågar inte om det besökaren redan har sagt, och briefen upprepar sig inte",
+    "Fältet är mindre när det finns svarsalternativ: Eller skriv själv"
   ]
 }

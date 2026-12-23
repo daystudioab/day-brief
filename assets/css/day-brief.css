@@ -10,7 +10,9 @@
 	--dbr-mid: 17px;
 	--dbr-small: 15px;
 
+	position: relative;
 	max-width: 1100px;
+	transition: min-height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
 	color: var(--dbr-ink);
 	font-family: inherit;
 	font-size: 37px; /* Same as the page's running text: 37, 29 and 21 px. */
@@ -265,6 +267,16 @@
 	align-items: flex-start;
 	gap: 0.4em;
 	margin: 0;
+}
+
+/* Under a list of options the field is the second choice: the size of the options, not of the question. */
+.dbr__ask.is-small {
+	align-items: center;
+}
+
+.dbr__ask.is-small .dbr__box {
+	font-size: calc(var(--dbr-mid) + 1px);
+	letter-spacing: 0;
 }
 
 .dbr .dbr__go {
@@ -582,6 +594,16 @@
 	list-style: none;
 }
 
+/* With room to the right of the box, the brief stands there, on the page itself. */
+.dbr .dbr__brief.is-outside {
+	position: absolute;
+	top: 0;
+	left: calc(100% + 40px);
+	max-width: none;
+	padding: var(--dbr-pad) 0 0;
+	border: 0;
+}
+
 /* On narrow screens the brief sits in the conversation, once it is time to send. */
 .dbr__brief.is-inline {
 	flex: none;
@@ -737,6 +759,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.dbr,
 	.dbr__frame {
 		transition: none;
 	}

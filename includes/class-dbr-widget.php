@@ -112,6 +112,19 @@ class Widget extends Widget_Base {
 			)
 		);
 		$this->add_control(
+			'brief_place',
+			array(
+				'label'       => 'Briefens plats',
+				'type'        => Controls_Manager::SELECT,
+				'default'     => 'outside',
+				'options'     => array(
+					'outside' => 'Till höger om rutan',
+					'inside'  => 'I rutan',
+				),
+				'description' => 'Till höger kräver plats bredvid rutan, annars visas briefen i den. På mobil kommer den sist.',
+			)
+		);
+		$this->add_control(
 			'reveal',
 			array(
 				'label'        => 'Svep in när rutan syns',
@@ -217,6 +230,7 @@ class Widget extends Widget_Base {
 				'mix'             => ! isset( $settings['mix'] ) || 'yes' === $settings['mix'],
 				'compact'         => ! isset( $settings['compact'] ) || 'yes' === $settings['compact'],
 				'tone'            => isset( $settings['surface'] ) && 'tone' === $settings['surface'],
+				'outside'         => ! isset( $settings['brief_place'] ) || 'inside' !== $settings['brief_place'],
 				'reveal'          => ! isset( $settings['reveal'] ) || 'yes' === $settings['reveal'],
 				'placeholders_en' => isset( $settings['placeholders_en'] ) ? $settings['placeholders_en'] : '',
 				'placeholders_sv' => isset( $settings['placeholders_sv'] ) ? $settings['placeholders_sv'] : '',

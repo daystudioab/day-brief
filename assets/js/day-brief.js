@@ -10,6 +10,8 @@
 	var TYPE_MS = 46;   // Per letter when writing a prompt.
 	var ERASE_MS = 20;  // Per letter when erasing it.
 	var ENTER_MS = 1250; // The sweep and the arrow, before the typing starts.
+	var BESIDE_GAP = 40; // Pixels between the box and a brief that stands beside it.
+	var BESIDE_MIN = 220; // The narrowest such brief.
 	var HOLD_MS = 2200; // How long a finished prompt stands.
 
 	var TEXTS = {
@@ -17,6 +19,7 @@
 			first_label: 'Describe your project',
 			answer_label: 'Your answer',
 			answer_ph: 'Type your answer',
+			answer_ph_own: 'Or write your own',
 			multi_hint: 'Choose one or more',
 			multi_go: 'Continue',
 			go: 'Send',
@@ -54,6 +57,7 @@
 			first_label: 'Beskriv ditt projekt',
 			answer_label: 'Ditt svar',
 			answer_ph: 'Skriv ditt svar',
+			answer_ph_own: 'Eller skriv själv',
 			multi_hint: 'Välj ett eller flera',
 			multi_go: 'Fortsätt',
 			go: 'Skicka',
@@ -175,7 +179,10 @@
 			var top = frame.getBoundingClientRect().top;
 			var pad = parseFloat(getComputedStyle(scroller).paddingTop) || 0;
 			var low = lowest(scroller);
-			if (!briefBox.hidden && !briefBox.classList.contains('is-inline')) {
+			var beside = briefBox.classList.contains('is-outside');
+			/* Beside the box the brief sets no height for it, but the page below keeps clear of it. */
+			root.style.minHeight = beside && !briefBox.hidden ? briefBox.offsetHeight + 'px' : '';
+			if (!briefBox.hidden && !beside && !briefBox.classList.contains('is-inline')) {
 				low = Math.max(low, lowest(briefBox));
 			}
 			if (!low) {
@@ -200,10 +207,11 @@
 			fitSoon = requestAnimationFrame(fit);
 		}
 		if (window.MutationObserver) {
-			new MutationObserver(refit).observe(scroller.parentNode.parentNode, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+			new MutationObserver(refit).observe(root, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] });
 		}
 		window.addEventListener('resize', function () {
 			tall = 0;
+			placeBrief();
 			refit();
 		});
 		window.addEventListener('load', refit);
@@ -212,14 +220,25 @@
 		}
 
 
-		/* Wide screens: the brief is a column in the frame. Narrow: it joins the conversation at the end. */
+		/*
+		 * Where the brief goes. With free room to the right of the box it stands there, on the page itself.
+		 * Without it, it is a column in the frame. On phones it joins the conversation at the end.
+		 */
+		var place = '';
 		function placeBrief() {
-			if (narrow.matches) {
-				briefBox.classList.add('is-inline');
+			var room = document.documentElement.clientWidth - root.getBoundingClientRect().right - BESIDE_GAP - 25;
+			var next = narrow.matches ? 'inline' : config.outside && room >= BESIDE_MIN ? 'outside' : 'column';
+			briefBox.style.width = next === 'outside' ? Math.min(340, Math.floor(room)) + 'px' : '';
+			if (next === place) {
+				return;
+			}
+			place = next;
+			briefBox.classList.toggle('is-inline', next === 'inline');
+			briefBox.classList.toggle('is-outside', next === 'outside');
+			if (next === 'inline') {
 				scroller.insertBefore(briefBox, contact);
 			} else {
-				briefBox.classList.remove('is-inline');
-				frame.appendChild(briefBox);
+				(next === 'outside' ? root : frame).appendChild(briefBox);
 			}
 			if (brief) {
 				renderBrief();
@@ -241,8 +260,13 @@
 				renderBrief();
 			}
 			if (messages.length) {
-				showPlaceholder(t.answer_ph);
+				showPlaceholder(answerPrompt());
 			}
+		}
+
+		/* With options on screen, writing is the second choice, and the field says so. */
+		function answerPrompt() {
+			return shown.list.length ? t.answer_ph_own : t.answer_ph;
 		}
 
 		function say(message, isError) {
@@ -781,6 +805,12 @@
 				chips.appendChild(more);
 			}
 			chips.hidden = !chips.children.length;
+			ask.classList.toggle('is-small', shown.list.length > 0);
+			if (messages.length) {
+				showPlaceholder(answerPrompt());
+			}
+			grow();
+			syncPlaceholder();
 		}
 
 		/* The brief's column opens with the first message: its first two rows, still empty. */
@@ -788,6 +818,7 @@
 			if (narrow.matches || brief) {
 				return;
 			}
+			placeBrief();
 			rows.textContent = '';
 			[[t.project, 5.5], [t.goal, 9]].forEach(function (row) {
 				rows.appendChild(el('dt', 'dbr__dt', row[0]));
@@ -838,7 +869,7 @@
 			var names = (brief.project_types || []).map(function (name) {
 				return lang === 'sv' && config.sv && config.sv[name] ? config.sv[name] : name;
 			});
-			add(t.project, names.join(', '));
+			add(t.project, names); // One per line, so "E-handel" never breaks at its hyphen.
 			add(t.goal, brief.goal);
 			add(t.scope, brief.scope || []);
 			add(t.timeline, brief.timeline);
@@ -961,7 +992,7 @@
 				}
 			}
 			addToLog(asked, text);
-			showPlaceholder(t.answer_ph);
+			showPlaceholder(answerPrompt());
 			input.setAttribute('aria-label', t.answer_label);
 			say('');
 
