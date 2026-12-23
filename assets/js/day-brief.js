@@ -793,8 +793,12 @@
 			}
 		}
 
-		function showChips(list, multi) {
-			shown = { list: list || [], multi: !!multi };
+		function showChips(list, multi, solo) {
+			shown = { list: list || [], multi: !!multi, solo: solo || [] };
+			/* In a list for several picks, an option that stands alone rules out the others. */
+			var alone = function (label) {
+				return UNSURE.test(label) || shown.solo.indexOf(label) !== -1;
+			};
 			chips.classList.remove('is-in');
 			if (!reduce) {
 				void chips.offsetWidth;
@@ -805,19 +809,14 @@
 			(list || []).forEach(function (label) {
 				var chip = el('button', 'dbr__chip', label);
 				chip.type = 'button';
-				if (multi && !UNSURE.test(label)) {
+				if (multi) {
 					chip.setAttribute('aria-pressed', 'false');
 				}
 				chip.addEventListener('click', function (event) {
 					if (busy) {
 						return;
 					}
-					/* "I don't know" is never one of several: it is an answer of its own, also in a multi list. */
-					if (!multi || UNSURE.test(label)) {
-						Array.prototype.forEach.call(chips.querySelectorAll('[aria-pressed="true"]'), function (other) {
-							other.setAttribute('aria-pressed', 'false');
-						});
-						picked = [];
+					if (!multi) {
 						chip.classList.add('is-picked');
 						ask.classList.add('is-picks');
 						input.value = label;
@@ -826,11 +825,16 @@
 					}
 					var at = picked.indexOf(label);
 					if (at === -1) {
+						picked = picked.filter(function (other) {
+							return !alone(label) && !alone(other);
+						});
 						picked.push(label);
 					} else {
 						picked.splice(at, 1);
 					}
-					chip.setAttribute('aria-pressed', at === -1 ? 'true' : 'false');
+					Array.prototype.forEach.call(chips.querySelectorAll('[aria-pressed]'), function (other) {
+						other.setAttribute('aria-pressed', picked.indexOf(other.textContent) !== -1 ? 'true' : 'false');
+					});
 					/* What is picked reads as the answer, on one line, so the options below stay put. */
 					ask.classList.toggle('is-picks', picked.length > 0);
 					input.value = picked.join(', ');
@@ -1206,7 +1210,7 @@
 					} else {
 						question.textContent = step.message;
 					}
-					showChips(step.suggestions, step.multi);
+					showChips(step.suggestions, step.multi, step.solo);
 					input.focus({ preventScroll: true });
 					stick();
 				})
@@ -1221,7 +1225,7 @@
 					/* The question and its options come back as they were. */
 					if (revealed) {
 						showQuestion(asked);
-						showChips(before.list, before.multi);
+						showChips(before.list, before.multi, before.solo);
 					}
 					question.classList.remove('is-old');
 					Array.prototype.forEach.call(chips.querySelectorAll('.is-picked'), function (chip) {

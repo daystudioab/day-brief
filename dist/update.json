@@ -1,12 +1,13 @@
 {
-  "version": "0.4.39",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.39.zip",
-  "sha256": "68be2b9f9a40d27e5d203ab859805dfcd2fa0c8c7f50443422d4e7481eab846f",
+  "version": "0.4.40",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.40.zip",
+  "sha256": "05a4b9f93af8f5513dcdb6368587ba5a4e4f696f09e41ecb526a35672559b9e2",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-24",
   "changes": [
-    "Tacket och sammanfattningen i samma mörka färg, två sekunders paus och sedan tonar de bort",
-    "Blocken runt om glider på plats medan sidan ljusnar"
+    "Agenten hoppar inte längre över steg: tidsplan och budget frågas alltid",
+    "Frågor om telefonnummer och kontaktformulär på sajten stoppas inte längre",
+    "Vid flerval går inget vidare förrän man klickar på Fortsätt"
   ]
 }

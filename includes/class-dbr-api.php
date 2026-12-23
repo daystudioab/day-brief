@@ -379,7 +379,7 @@ class Api {
 				),
 				CURLOPT_CONNECTTIMEOUT => 8,
 				CURLOPT_TIMEOUT        => 30,
-				CURLOPT_WRITEFUNCTION  => function ( $handle, $chunk ) use ( &$pending, &$raw, &$json, &$shown, &$failed, &$first, $started, $quiet ) {
+				CURLOPT_WRITEFUNCTION  => function ( $handle, $chunk ) use ( &$pending, &$raw, &$json, &$shown, &$failed, &$first, $started, $quiet, $messages ) {
 					if ( strlen( $raw ) < 4000 ) {
 						$raw .= $chunk; // Kept for the error message when the API answers with plain JSON.
 					}
@@ -399,7 +399,9 @@ class Api {
 						} elseif ( 'content_block_delta' === $event['type'] && isset( $event['delta']['partial_json'] ) ) {
 							$json .= $event['delta']['partial_json'];
 							$text  = self::partial_message( $json );
-							if ( ! $quiet && strlen( $text ) > strlen( $shown ) ) {
+							// A question that will be replaced is never shown, not even for a moment.
+							$hold = '?' === substr( rtrim( $text ), -1 ) && self::unusable( trim( $text ), $messages );
+							if ( ! $quiet && ! $hold && strlen( $text ) > strlen( $shown ) ) {
 								if ( '' === $shown ) {
 									$first = microtime( true ) - $started;
 								}
@@ -474,7 +476,7 @@ class Api {
 				'- Ask about what is missing and matters most for a quote, in roughly this order: what they need and why, the scope or features, the deadline, the budget. Skip anything they already answered.',
 				'- Before you write a question, look for its answer in everything the visitor has said, also in other words. If the answer is there or follows from it, the question is taken: ask the next thing instead. A visitor who wants purchases online has already said yes to an online store, so do not ask whether they want to sell online; ask for example how many products they have.',
 				'- Scope: suggest concrete features or deliverables that fit their project as suggestions, and set multi to true so they can pick several.',
-				'- multi is true only when every suggestion can be combined with every other one: features, deliverables, pages, channels, languages, markets, materials. multi is false when the suggestions are alternatives to each other: a yes or a no, "only X" against "X and more", a deadline, a budget, a size, a number, a level. Never mix the two kinds in one list: write the suggestions so that they are either all combinable or all alternatives.',
+				'- multi is true whenever the visitor could want more than one of the suggestions: features, deliverables, pages, channels, languages, markets, materials. One option that stands alone, such as "just the logo" or "not sure yet", may be in that list. multi is false when picking one rules out the rest: a yes or a no, a deadline, a budget, a size, a number, a level.',
 				'- suggestions: two to four short answer options for your question, each at most five words, in that language. Use an empty list when options would not help.',
 				$budget_rule,
 				'- project_types are fixed labels: copy the service names above exactly.' . ( $sv ? ' Every other field of the brief is in Swedish, with no English words ("Webbutik", not "Online store").' : '' ),
@@ -711,26 +713,51 @@ class Api {
 		return preg_replace( '/[^\p{L}\p{N}]+/u', '', $text );
 	}
 
-	/**
-	 * True when the suggestions are alternatives to each other, so only one can be picked:
-	 * a yes or a no, "only X" against "X and more". An "I don't know" option does not count,
-	 * since the box treats that one as a choice of its own.
-	 */
-	private static function alternatives( $suggestions ) {
-		foreach ( (array) $suggestions as $label ) {
-			if ( preg_match( '/^\s*(ja|nej|yes|no|bara|endast|enbart|only|just|b[åa]de|both|allt|alla|everything|all of|hela|inget|ingen|inga|none|nothing)\b/iu', (string) $label ) ) {
-				return true;
-			}
-		}
-		return false;
+	/** An option that stands alone: a yes or a no, "only X", all, none, or "I don't know". */
+	private static function stands_alone( $label ) {
+		return (bool) preg_match( '/^\s*(ja|nej|yes|no|bara|endast|enbart|only|just|b[åa]de|both|allt|alla|everything|all of|hela|inget|ingen|inga|none|nothing|vet (inte|ej)|inte s[äa]ker|os[äa]ker|not sure|unsure|(i )?don.?t know)\b/iu', (string) $label );
 	}
 
-	/** True when a message asks the visitor for contact details. */
+	/** An amount, a size or a point in time: one of these rules out the others. */
+	private static function is_measure( $label ) {
+		return (bool) preg_match( '/^\s*(\d|under|[öo]ver|fler|f[äa]rre|mindre|mer [äa]n|cirka|ca|runt|upp till|inom|efter|f[öo]re|innan|n[äa]sta|snarast|s[åa] snart|tv[åa]|tre|fyra|fem|sex|sju|[åa]tta|nio|tio|less|fewer|more than|over|about|around|up to|within|after|before|next|as soon|two|three|four|five|six|seven|eight|nine|ten)\b/iu', (string) $label );
+	}
+
+	/**
+	 * Whether several suggestions can be picked together: at least two of them can be combined.
+	 * One that stands alone may be in such a list; the box lets it rule out the others. The agent
+	 * says which kind it is, but a plain "what should it have" with three such options is always
+	 * several.
+	 */
+	private static function takes_several( $asked, $message, $suggestions ) {
+		$free = array_filter(
+			(array) $suggestions,
+			function ( $label ) {
+				return ! self::stands_alone( $label ) && ! self::is_measure( $label );
+			}
+		);
+		if ( count( $free ) < 2 ) {
+			return false;
+		}
+		if ( $asked ) {
+			return true;
+		}
+		return count( $free ) >= 3
+			&& preg_match( '/^\s*(vilka|vad (ska|beh[öo]ver|vill)|which|what (should|do|would|will))\b/iu', $message )
+			&& ! preg_match( '/\b(eller|or|n[äa]r|when|budget)\b/iu', $message );
+	}
+
+	/**
+	 * True when a message asks the visitor for their own contact details. A phone number, an email
+	 * address or a contact form on the site they want built is part of the project.
+	 */
 	private static function asks_contact( $message ) {
 		if ( self::closing( 'sv' ) === $message || self::closing( 'en' ) === $message ) {
 			return true;
 		}
-		return (bool) preg_match( '/\b(ditt namn|ert namn|vad heter|your name|e-?post(adress)?|e-?mail|mejl(adress)?|telefon(nummer)?|mobil(nummer)?|phone( number)?|kontaktuppgift\w*|contact (details|information|info)|n[åa] (dig|er) p[åa]|reach you)\b/iu', $message );
+		$detail = '(namn|e-?post\w*|e-?mail\w*|mejl\w*|mail|telefon\w*|mobil(nummer|telefon)?|kontaktuppgift\w*|name|phone\w*|contact (details|information|info))';
+		return (bool) preg_match( '/\b(din|ditt|dina|er|ert|era|your)\s+' . $detail . '\b(?!\s+(synas|visas|st[åa]|finnas|appear|be shown|be visible|on the))/iu', $message )
+			|| (bool) preg_match( '/\b(vad heter (du|ni)|n[åa]r (vi|jag) (dig|er)\b(?! m[åa]lgrupp)|n[åa] (dig|er) p[åa]|kontakta (dig|er) p[åa]|reach you|contact you)\b/iu', $message );
 	}
 
 	/** True when the agent has already asked exactly this. */
@@ -758,33 +785,86 @@ class Api {
 		return false;
 	}
 
+	/** True when the deadline has been asked about, or the visitor has given one. */
+	private static function deadline_asked( $messages, $brief ) {
+		if ( ! empty( $brief['timeline'] ) ) {
+			return true;
+		}
+		foreach ( $messages as $item ) {
+			if ( 'assistant' === $item['role'] && preg_match( '/\b(n[äa]r (vill|ska|beh[öo]ver)|deadline|tidsplan|when (do|does|should|would)|timeline)\b/iu', $item['text'] ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * What still has to be asked before the interview can end. Used when the agent wants to stop
+	 * early or its question cannot be shown, so that no step is ever skipped.
+	 *
+	 * @return array|null Message and suggestions, or null when nothing is missing.
+	 */
+	private static function missing_question( $messages, $brief, $lang ) {
+		$sv     = 'sv' === $lang;
+		$unsure = $sv ? 'Vet inte än' : 'Not sure yet';
+		if ( ! self::deadline_asked( $messages, $brief ) ) {
+			return array(
+				'message'     => $sv ? 'När vill ni vara igång?' : 'When do you want to launch?',
+				'suggestions' => $sv ? array( 'Inom en månad', 'Inom tre månader', 'Ingen brådska', $unsure ) : array( 'Within a month', 'Within three months', 'No rush', $unsure ),
+			);
+		}
+		if ( ! self::budget_asked( $messages ) && empty( $brief['budget'] ) ) {
+			$budgets = Options::budgets();
+			return array(
+				'message'     => $budgets ? ( $sv ? 'Vilken budget passar?' : 'Which budget fits?' ) : ( $sv ? 'Ungefär vilken budget har ni (i kronor)?' : 'Roughly what budget do you have (in euros)?' ),
+				'suggestions' => array_merge( array_slice( $budgets, 0, 5 ), array( $unsure ) ),
+			);
+		}
+		return null;
+	}
+
+	/** True when the agent's question must not be shown: it asks for contact details, or was asked before. */
+	private static function unusable( $message, $messages ) {
+		return self::asks_contact( $message )
+			|| self::asked_before( $message, $messages )
+			|| ( self::budget_asked( $messages ) && false !== stripos( $message, 'budget' ) );
+	}
+
 	private static function clean_step( $input, $messages ) {
-		$lang    = self::visitor_lang( $messages );
-		$message = self::text( isset( $input['message'] ) ? $input['message'] : '', 400 );
-		$last    = self::visitor_turns( $messages ) >= self::MAX_TURNS;
+		$lang        = self::visitor_lang( $messages );
+		$message     = self::text( isset( $input['message'] ) ? $input['message'] : '', 400 );
+		$brief       = self::clean_brief( isset( $input['brief'] ) ? $input['brief'] : array(), $messages );
+		$suggestions = self::text_list( isset( $input['suggestions'] ) ? $input['suggestions'] : array(), 6, 60 );
+		$last        = self::visitor_turns( $messages ) >= self::MAX_TURNS;
 		// A message that still asks something is not an ending, whatever the model says.
 		$done = $last || ( ! empty( $input['done'] ) && ( false === strpos( $message, '?' ) || self::closing( $lang ) === $message ) );
-		// A question the visitor has already answered is never asked twice: budget is the
-		// last topic, so a second budget question, or any repeated question, ends the interview.
-		if ( ! $done && ( self::asked_before( $message, $messages ) || ( self::budget_asked( $messages ) && false !== stripos( $message, 'budget' ) ) ) ) {
-			$done = true;
-		}
-		// Name, email and phone are never the agent's to ask: the box collects them itself,
-		// after the interview, and they must not be sent to the AI service.
-		if ( ! $done && self::asks_contact( $message ) ) {
-			$done = true;
+		// Contact details are never the agent's to ask, since the box collects them itself and they must
+		// not reach the AI service, and nothing is asked twice.
+		if ( ! $last && ( $done || self::unusable( $message, $messages ) ) ) {
+			$said    = end( $messages );
+			$enough  = $said && preg_match( '/\b(det var allt|det [äa]r allt|inget mer|r[äa]cker s[åa]|h[öo]r av er|that.?s all|that is all|nothing more|just contact)\b/iu', $said['text'] );
+			$missing = $enough ? null : self::missing_question( $messages, $brief, $lang );
+			$done    = ! $missing;
+			if ( $missing ) {
+				$message        = $missing['message'];
+				$suggestions    = $missing['suggestions'];
+				$input['multi'] = false;
+			}
 		}
 		if ( $done ) {
 			// The ending is always the same sentence, so it can never be a question without a place to answer.
-			$message = self::closing( $lang );
+			$message     = self::closing( $lang );
+			$suggestions = array();
 		}
-		$suggestions = $done ? array() : self::text_list( isset( $input['suggestions'] ) ? $input['suggestions'] : array(), 6, 60 );
 		return array(
 			'lang'        => $lang,
 			'message'     => $message,
 			'suggestions' => $suggestions,
-			'multi'       => ! empty( $input['multi'] ) && ! $done && ! self::alternatives( $suggestions ),
-			'brief'       => self::clean_brief( isset( $input['brief'] ) ? $input['brief'] : array(), $messages ),
+			'multi'       => ! $done && self::takes_several( ! empty( $input['multi'] ), $message, $suggestions ),
+			'solo'        => array_values( array_filter( $suggestions, function ( $label ) {
+				return self::stands_alone( $label );
+			} ) ),
+			'brief'       => $brief,
 			'done'        => $done,
 		);
 	}
