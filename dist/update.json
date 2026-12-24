@@ -1,13 +1,11 @@
 {
-  "version": "0.4.40",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.40.zip",
-  "sha256": "05a4b9f93af8f5513dcdb6368587ba5a4e4f696f09e41ecb526a35672559b9e2",
+  "version": "0.4.41",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.41.zip",
+  "sha256": "26e55269b871c00995f1383d287356d9bcb95e5bccb351a1d4fc13c31a420154",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-24",
   "changes": [
-    "Agenten hoppar inte längre över steg: tidsplan och budget frågas alltid",
-    "Frågor om telefonnummer och kontaktformulär på sajten stoppas inte längre",
-    "Vid flerval går inget vidare förrän man klickar på Fortsätt"
+    "Namnfältet säger bara Namn, på engelska Name"
   ]
 }

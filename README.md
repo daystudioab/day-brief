@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.41** – Namnfältet säger bara Namn, på engelska Name.
 - **0.4.40** – Agenten hoppar inte längre över steg: frågor om telefonnummer eller kontaktformulär på sajten stoppas inte, och tidsplan och budget frågas alltid innan samtalet avslutas. Vid flerval går inget vidare förrän man klickar på Fortsätt.
 - **0.4.39** – Tacket och sammanfattningen är i samma mörka färg, står kvar i två sekunder och tonar bort. Blocken runt om glider på plats medan sidan ljusnar.
 - **0.4.38** – Avslutningen: ytan sveper bort, tacket och sammanfattningen skrivs ut direkt på sidan och därefter tonas resten av sidan upp.
