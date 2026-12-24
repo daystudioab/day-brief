@@ -213,7 +213,7 @@ class Widget extends Widget_Base {
 				'type'       => Controls_Manager::SLIDER,
 				'size_units' => array( 'px', '%' ),
 				'range'      => array( 'px' => array( 'min' => 320, 'max' => 1600 ) ),
-				'selectors'  => array( '{{WRAPPER}} .dbr' => 'max-width: {{SIZE}}{{UNIT}};' ),
+				'selectors'  => array( '{{WRAPPER}} .dbr' => '--dbr-width: {{SIZE}}{{UNIT}};' ),
 			)
 		);
 		$this->end_controls_section();

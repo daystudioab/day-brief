@@ -43,6 +43,7 @@
 .dbr__frame {
 	display: flex;
 	box-sizing: border-box;
+	max-width: var(--dbr-width, 22em); /* A line of text, not the whole page. The receipt after it is wider. */
 	height: var(--dbr-height);
 	min-height: var(--dbr-height);
 	border: 1px solid var(--dbr-line);
@@ -71,31 +72,18 @@
 	background: color-mix(in srgb, var(--dbr-ink) 20%, transparent);
 }
 
-/* The entrance: the surface sweeps in from the left, the arrow right after it. */
+/* The entrance: the surface sweeps in from the left. */
 .dbr.is-waiting-in .dbr__frame {
 	clip-path: inset(0 100% 0 0);
-}
-
-.dbr.is-waiting-in .dbr__go svg {
-	opacity: 0;
 }
 
 .dbr.is-entering .dbr__frame {
 	animation: dbr-sweep 0.9s cubic-bezier(0.45, 0, 0.15, 1) both;
 }
 
-.dbr.is-entering .dbr__go svg {
-	animation: dbr-arrow 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) 0.75s both;
-}
-
 @keyframes dbr-sweep {
 	from { clip-path: inset(0 100% 0 0); }
 	to { clip-path: inset(0 0 0 0); }
-}
-
-@keyframes dbr-arrow {
-	from { opacity: 0; transform: translateX(-10px); }
-	to { opacity: 1; transform: none; }
 }
 
 /* Starts one row high. */
@@ -238,7 +226,7 @@
 .dbr__ask {
 	display: flex;
 	flex: none;
-	align-items: flex-start;
+	align-items: flex-end; /* The arrow stands on the last line, where the text ends. */
 	gap: 0.4em;
 	margin: 0;
 }
@@ -372,7 +360,25 @@
 	color: var(--dbr-muted);
 	font: inherit;
 	cursor: pointer;
-	transition: color 0.15s ease;
+	opacity: 0;
+	visibility: hidden;
+	transform: translateX(-6px);
+	transition: color 0.15s ease, opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+}
+
+/* The arrow is there when there is something to send, and while the agent works. */
+.dbr .dbr__ask.has-text .dbr__go,
+.dbr.is-thinking .dbr__go {
+	opacity: 1;
+	visibility: visible;
+	transform: none;
+	transition: color 0.15s ease, opacity 0.25s ease, transform 0.25s ease, visibility 0s;
+}
+
+/* With picked options Continue is the way on, so the arrow steps aside. */
+.dbr:not(.is-thinking) .dbr__ask.is-picks .dbr__go {
+	opacity: 0;
+	visibility: hidden;
 }
 
 .dbr .dbr__go:hover,
@@ -548,27 +554,14 @@
 	margin-top: 0.55em;
 }
 
-.dbr__unseen {
-	visibility: hidden;
+/* Every letter has its place from the start and comes up softly in turn. */
+.dbr__letter {
+	opacity: 0;
+	transition: opacity 0.38s ease-out;
 }
 
-/* Takes no room of its own, so it never moves a letter. */
-.dbr__caret {
-	position: relative;
-}
-
-.dbr__caret::after {
-	content: "";
-	position: absolute;
-	left: 0.05em;
-	bottom: 0.02em;
-	width: max(1.5px, 0.045em);
-	height: 1em;
-	background: var(--dbr-ink);
-}
-
-.dbr__caret.is-idle::after {
-	animation: dbr-caret 0.9s steps(1, end) infinite;
+.dbr__letter.is-on {
+	opacity: 1;
 }
 
 .dbr__sr {
@@ -580,23 +573,14 @@
 	white-space: nowrap;
 }
 
-/* The surface leaves the way it came in: from left to right. */
+/* The box fades out where it stands. */
 .dbr.is-leaving {
-	transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s; /* After the surface has gone. */
+	transition: height 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s; /* After the box has gone. */
 }
 
 .dbr.is-leaving .dbr__frame {
-	animation: dbr-leave 0.65s cubic-bezier(0.45, 0, 0.15, 1) both;
-}
-
-.dbr.is-leaving .dbr__main {
 	opacity: 0;
-	transition: opacity 0.2s ease;
-}
-
-@keyframes dbr-leave {
-	from { clip-path: inset(0 0 0 0); }
-	to { clip-path: inset(0 0 0 100%); }
+	transition: opacity 0.5s ease;
 }
 
 /* Name and email. */
@@ -739,6 +723,7 @@
 		--dbr-pad: 18px;
 		--dbr-mid: 15px;
 		--dbr-small: 14px;
+		--dbr-width: none;
 	}
 
 }
@@ -777,6 +762,7 @@
 
 /* Shown instead of the box when its script could not load. */
 .dbr .dbr__fallback {
+	max-width: var(--dbr-width, 22em);
 	padding: 0.9em;
 	background: rgba(62, 61, 57, 0.035);
 }

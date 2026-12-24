@@ -11,9 +11,10 @@
 	var NONE = /^\s*(nej|no|inget|ingen|inga|none|nothing|neither|not (needed|necessary|now|relevant)|no need|beh[öo]vs (inte|ej)|beh[öo]ver (inte|ej)|inte (n[öo]dv[äa]ndigt|aktuellt|nu))(?![a-zåäö])/i;
 	var TYPE_MS = 46;   // Per letter when writing a prompt.
 	var ERASE_MS = 20;  // Per letter when erasing it.
-	var ENTER_MS = 1250; // The sweep and the arrow, before the typing starts.
-	var LEAVE_MS = 700; // The surface leaves before the thanks is typed.
+	var ENTER_MS = 950; // The sweep, before the typing starts.
+	var LEAVE_MS = 600; // The box fades out before the thanks is typed.
 	var SAY_MS = 21; // Per letter in the thanks and the brief.
+	var FADE_MS = 380; // How long a letter takes to come up, as in the style sheet.
 	var END_MS = 2000; // The finished text is left to read.
 	var GONE_MS = 550; // It fades out.
 	var SETTLE_MS = 1150; // The blocks around glide into place.
@@ -935,7 +936,7 @@
 		}
 
 		/*
-		 * The ending. The surface leaves to the right, then the thanks and the brief are typed straight on
+		 * The ending. The box fades out, then the thanks and the brief are typed straight on
 		 * the page, at its left edge. The whole text is laid out from the start, unseen, so no line moves
 		 * while it is typed. Then it goes, and the page closes the gap and comes back.
 		 */
@@ -970,15 +971,14 @@
 			sum.appendChild(el('span', 'dbr__sr', thanks + ' ' + told.replace(/[*]/g, '')));
 			sum.appendChild(shownText);
 
-			var caret = el('span', 'dbr__caret');
 			var at = 0;
 			var pos = 0;
-			var paint = function (part, count) {
-				part.node.textContent = part.text.slice(0, count);
-				if (count < part.text.length) {
-					part.node.appendChild(el('span', 'dbr__unseen', part.text.slice(count)));
-				}
-			};
+			/* No cursor: each letter has its own span and fades in when its turn comes. */
+			parts.forEach(function (part) {
+				part.letters = Array.from(part.text).map(function (letter) {
+					return part.node.appendChild(el('span', 'dbr__letter', letter));
+				});
+			});
 			var full = false;
 			var timer = null;
 			/* The whole text stands. It is left to read, then it goes and the page closes the gap. */
@@ -989,16 +989,15 @@
 				full = true;
 				clearTimeout(timer);
 				parts.forEach(function (part) {
-					paint(part, part.text.length);
+					part.letters.forEach(function (letter) {
+						letter.classList.add('is-on');
+					});
 				});
-				parts[parts.length - 1].node.appendChild(caret);
-				caret.classList.add('is-idle');
 				frame.hidden = true;
 				sum.hidden = false;
 				sum.classList.remove('is-over');
 				if (reduce) {
 					/* Less motion: the text stays, and nothing moves. */
-					caret.parentNode.removeChild(caret);
 					ending = null;
 					setFocus(false);
 					return;
@@ -1006,7 +1005,7 @@
 				timer = setTimeout(function () {
 					sum.classList.add('is-gone');
 					timer = setTimeout(closeGap, GONE_MS);
-				}, END_MS);
+				}, FADE_MS + END_MS);
 			};
 			var type = function () {
 				var part = parts[at];
@@ -1014,12 +1013,11 @@
 					finishNow();
 					return;
 				}
-				pos++;
-				paint(part, pos);
-				part.node.insertBefore(caret, part.node.childNodes[1] || null);
-				var last = part.text.charAt(pos - 1);
+				var letter = part.letters[pos++];
+				letter.classList.add('is-on');
+				var last = letter.textContent;
 				var wait = SAY_MS + Math.random() * SAY_MS * 0.6;
-				if (pos >= part.text.length) {
+				if (pos >= part.letters.length) {
 					at++;
 					pos = 0;
 					if (parts[at] && parts[at].pause) {
@@ -1036,9 +1034,6 @@
 				finishNow();
 				return;
 			}
-			parts.forEach(function (part) {
-				paint(part, 0);
-			});
 			/* Over the box while it leaves, so the height it needs is known before the page moves. */
 			root.style.height = root.offsetHeight + 'px';
 			sum.hidden = false;

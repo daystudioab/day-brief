@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.44** – Slutsvaret skrivs utan markör, och varje bokstav tonar in mjukt. Rutan tonar bort i stället för att svepas ut. Rutan är smalare (22 em, ändras med Maxbredd i widgeten). Pilen visas bara när det finns något att skicka eller när agenten arbetar, och viker undan när Fortsätt finns.
 - **0.4.43** – Tjänstelistan är komplett, med Marknadsföring som ny rad (Google-annonser, annonser i sociala medier, nyhetsbrev, innehåll, SEO och texter). Rader du själv har ändrat rörs inte. Nytt fält: Det här gör vi inte. Den som tackar nej får ett tack, och rutan börjar om. Vid flera behov fördelas frågorna mellan dem. Frågor om vad som är först eller viktigast har ett enda svar.
 - **0.4.42** – Vill besökaren prata med någon går rutan direkt till namn och telefonnummer. Den som redan gett tidsplan och budget får högst tre frågor. Agenten säger rakt ut vad studion inte gör, frågar inte om det som valts bort och svarar bättre på prisfrågor. Ett ord räcker som start. Hela rutan rullas mjukt in i bild. Ett nej går direkt vidare även vid flerval. Kan skriptet inte laddas försöker rutan en gång till och visar sedan mejladressen.
 - **0.4.41** – Namnfältet säger bara Namn, på engelska Name.

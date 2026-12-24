@@ -1,11 +1,11 @@
 {
-  "version": "0.4.43",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.43.zip",
-  "sha256": "ef0b69ef4e860915e88e5bc19b3eb05c237c8b0cb9d3b88196be97bfde9f42c6",
+  "version": "0.4.44",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.44.zip",
+  "sha256": "ef694c7c433fa72aa81f61405a5430bbf362b4d9019de27daed0d5cb1dce5bf0",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-24",
   "changes": [
-    "Komplett tjänstelista med marknadsföring, fält för det studion inte gör, snygg utgång vid nej tack, frågor fördelade på alla behov"
+    "Mjukare slut utan markör, rutan tonar bort, smalare ruta, pilen visas bara när den behövs"
   ]
 }
