@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.42** – Vill besökaren prata med någon går rutan direkt till namn och telefonnummer. Den som redan gett tidsplan och budget får högst tre frågor. Agenten säger rakt ut vad studion inte gör, frågar inte om det som valts bort och svarar bättre på prisfrågor. Ett ord räcker som start. Hela rutan rullas mjukt in i bild. Ett nej går direkt vidare även vid flerval. Kan skriptet inte laddas försöker rutan en gång till och visar sedan mejladressen.
 - **0.4.41** – Namnfältet säger bara Namn, på engelska Name.
 - **0.4.40** – Agenten hoppar inte längre över steg: frågor om telefonnummer eller kontaktformulär på sajten stoppas inte, och tidsplan och budget frågas alltid innan samtalet avslutas. Vid flerval går inget vidare förrän man klickar på Fortsätt.
 - **0.4.39** – Tacket och sammanfattningen är i samma mörka färg, står kvar i två sekunder och tonar bort. Blocken runt om glider på plats medan sidan ljusnar.

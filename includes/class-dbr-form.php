@@ -54,6 +54,23 @@ class Form {
 	}
 
 	/**
+	 * If the script file never arrives, the box would stand empty and silent. This small inline
+	 * script asks for the file once more, and after that shows the email address instead.
+	 */
+	private static function rescue() {
+		static $printed = false;
+		if ( $printed ) {
+			return '';
+		}
+		$printed = true;
+		$src     = wp_json_encode( DBR_URL . 'assets/js/day-brief.js?ver=' . DBR_VERSION . '&retry=1' );
+		return '<script>(function(){function left(){return [].filter.call(document.querySelectorAll(".dbr[data-dbr]"),function(n){return !n.dbrReady})}'
+			. 'function show(){left().forEach(function(n){var f=n.querySelector(".dbr__fallback");if(f){f.hidden=false;n.querySelector(".dbr__frame").hidden=true}})}'
+			. 'function check(){if(!left().length){return}var s=document.createElement("script");s.src=' . $src . ';s.onload=function(){setTimeout(show,300)};s.onerror=show;document.head.appendChild(s)}'
+			. 'function wait(){setTimeout(check,2500)}if(document.readyState==="complete"){wait()}else{window.addEventListener("load",wait)}})();</script>';
+	}
+
+	/**
 	 * @param array $args placeholders_en, placeholders_sv, lang ('', 'en' or 'sv'), mix (bool).
 	 * @return string
 	 */
@@ -84,6 +101,10 @@ class Form {
 		ob_start();
 		?>
 		<div class="dbr<?php echo ( ! isset( $args['compact'] ) || $args['compact'] ) ? ' is-compact' : ''; ?><?php echo ! empty( $args['tone'] ) ? ' dbr--tone' : ''; ?>" data-dbr="<?php echo esc_attr( wp_json_encode( $config ) ); ?>">
+			<?php $mail = sanitize_email( (string) Options::get( 'public_email' ) ); ?>
+			<?php if ( is_email( $mail ) ) : ?>
+			<p class="dbr__fallback" hidden><?php echo 0 === strpos( get_locale(), 'sv' ) || 'sv' === $lang ? 'Berätta om ditt projekt:' : 'Tell us about your project:'; ?> <a href="mailto:<?php echo esc_attr( $mail ); ?>"><?php echo esc_html( $mail ); ?></a></p>
+			<?php endif; ?>
 			<div class="dbr__frame">
 				<div class="dbr__main">
 					<div class="dbr__scroll">
@@ -134,6 +155,7 @@ class Form {
 			<p class="dbr__sum" aria-live="polite" hidden></p>
 			<p class="dbr__note dbr__ai-note" data-t="ai_note"></p>
 		</div>
+		<?php echo self::rescue(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 		<?php
 		return ob_get_clean();
 	}

@@ -20,6 +20,7 @@ class Options {
 			'api_key'      => '',
 			'model'        => 'claude-haiku-5-5',
 			'notify_email' => get_option( 'admin_email' ),
+			'public_email' => 'hey@studioday.se', // Shown when the script cannot load.
 			'studio'       => 'DAY Studio, a small independent design studio in Sweden',
 			// One service per line: Name | what it covers | budget range (optional) | Swedish name (optional).
 			'services'     => implode(

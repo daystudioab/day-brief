@@ -1,11 +1,11 @@
 {
-  "version": "0.4.41",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.41.zip",
-  "sha256": "26e55269b871c00995f1383d287356d9bcb95e5bccb351a1d4fc13c31a420154",
+  "version": "0.4.42",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.42.zip",
+  "sha256": "30051d696e64e830f016e795803f565dc5639bcea2df091b5a4cb08c2ecf0731",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-24",
   "changes": [
-    "Namnfältet säger bara Namn, på engelska Name"
+    "Snabbare väg till samtal, högst tre frågor när allt är känt, tydligt nej till det studion inte gör, reservlösning om skriptet inte laddas"
   ]
 }

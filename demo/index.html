@@ -13,7 +13,8 @@
 <body>
 <p class="demo-note">Demo utan server. Agentens svar är ett fast manus (svenska om du skriver med å, ä eller ö, annars engelska). Inget skickas.</p>
 		<div class="dbr is-compact" data-dbr="{&quot;rest&quot;:&quot;mock:\/\/&quot;,&quot;ai&quot;:true,&quot;lang&quot;:&quot;&quot;,&quot;mix&quot;:true,&quot;dim&quot;:25,&quot;reveal&quot;:true,&quot;sv&quot;:{&quot;Brand identity&quot;:&quot;Varum\u00e4rkesidentitet&quot;,&quot;Motion design&quot;:&quot;R\u00f6rlig design&quot;,&quot;Website&quot;:&quot;Webbplats&quot;,&quot;E-commerce&quot;:&quot;E-handel&quot;,&quot;AI&quot;:&quot;AI&quot;},&quot;ph&quot;:{&quot;en&quot;:[&quot;Describe your project&quot;,&quot;What do you need help with?&quot;,&quot;A new brand, a website, an AI agent?&quot;,&quot;Tell us where you want to be in a year&quot;],&quot;sv&quot;:[&quot;Beskriv ditt projekt&quot;,&quot;Vad beh\u00f6ver du hj\u00e4lp med?&quot;,&quot;Ett nytt varum\u00e4rke, en sajt, en AI-agent?&quot;,&quot;Ber\u00e4tta var ni vill vara om ett \u00e5r&quot;]}}">
-			<div class="dbr__frame">
+									<p class="dbr__fallback" hidden>Tell us about your project: <a href="mailto:hey@studioday.se">hey@studioday.se</a></p>
+						<div class="dbr__frame">
 				<div class="dbr__main">
 					<div class="dbr__scroll">
 						<div class="dbr__log" hidden></div>
@@ -62,7 +63,7 @@
 			<p class="dbr__sum" aria-live="polite" hidden></p>
 			<p class="dbr__note dbr__ai-note" data-t="ai_note"></p>
 		</div>
-		<script>
+		<script>(function(){function left(){return [].filter.call(document.querySelectorAll(".dbr[data-dbr]"),function(n){return !n.dbrReady})}function show(){left().forEach(function(n){var f=n.querySelector(".dbr__fallback");if(f){f.hidden=false;n.querySelector(".dbr__frame").hidden=true}})}function check(){if(!left().length){return}var s=document.createElement("script");s.src="..\/assets\/js\/day-brief.js?ver=0.4.42&retry=1";s.onload=function(){setTimeout(show,300)};s.onerror=show;document.head.appendChild(s)}function wait(){setTimeout(check,2500)}if(document.readyState==="complete"){wait()}else{window.addEventListener("load",wait)}})();</script>		<script>
 /* Mocked endpoints with a scripted agent, so the flow can be tried without WordPress. */
 (function () {
 	var real = window.fetch;

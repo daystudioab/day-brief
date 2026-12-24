@@ -2,11 +2,13 @@
 (function () {
 	'use strict';
 
-	var MIN_FIRST = 8;
+	var MIN_FIRST = 2;
 	var MAX_REPLY = 600;
 	var TOKEN_MIN_AGE = 2200; // The server rejects tokens younger than two seconds.
 	var ROTATE_MS = 3400;
 	var UNSURE = /^\s*(vet (inte|ej)|inte s[äa]ker|os[äa]ker|ingen aning|not sure|unsure|(i )?don'?t know|no idea)/i;
+	/* A plain no: in a list for several picks it needs no Continue. */
+	var NONE = /^\s*(nej|no|inget|ingen|inga|none|nothing|neither|not (needed|necessary|now|relevant)|no need|beh[öo]vs (inte|ej)|beh[öo]ver (inte|ej)|inte (n[öo]dv[äa]ndigt|aktuellt|nu))(?![a-zåäö])/i;
 	var TYPE_MS = 46;   // Per letter when writing a prompt.
 	var ERASE_MS = 20;  // Per letter when erasing it.
 	var ENTER_MS = 1250; // The sweep and the arrow, before the typing starts.
@@ -36,6 +38,10 @@
 			skip: 'Send without more questions',
 			ask_name: 'Your name?',
 			ask_email: 'Your email?',
+			ask_phone: 'Your phone number?',
+			phone_ph: '+46 70 123 45 67',
+			err_phone: 'That does not look like a phone number.',
+			thanks_call: 'Thanks, %s. We will call you within one business day.',
 			name_ph: 'Name',
 			email_ph: 'name@company.com',
 			err_email: 'That does not look like an email address.',
@@ -48,7 +54,7 @@
 			done: 'Thanks. We have your brief and will be in touch.',
 			no_ai: 'Thanks. Leave your name and email and we will get back to you.',
 			ai_note: 'An AI agent asks the questions. Your name and email are never sent to it.',
-			err_short: 'Write a few words about the project first.',
+			err_short: 'Write a word or two first.',
 			err_contact: 'Add your name and a valid email.',
 			err_limit: 'Too many requests right now. Try again in a while.',
 			err_limit_send: 'Too many requests right now. You can send what you have, or try again in a while.',
@@ -73,6 +79,10 @@
 			skip: 'Skicka utan fler frågor',
 			ask_name: 'Ditt namn?',
 			ask_email: 'Din e-post?',
+			ask_phone: 'Ditt telefonnummer?',
+			phone_ph: '070-123 45 67',
+			err_phone: 'Det ser inte ut som ett telefonnummer.',
+			thanks_call: 'Tack, %s. Vi ringer dig inom en arbetsdag.',
 			name_ph: 'Namn',
 			email_ph: 'namn@foretag.se',
 			err_email: 'Det ser inte ut som en e-postadress.',
@@ -85,7 +95,7 @@
 			done: 'Tack. Vi har din brief och hör av oss.',
 			no_ai: 'Tack. Lämna namn och e-post, så hör vi av oss.',
 			ai_note: 'En AI-agent ställer frågorna. Ditt namn och din e-post skickas aldrig till den.',
-			err_short: 'Skriv några ord om projektet först.',
+			err_short: 'Skriv ett par ord först.',
 			err_contact: 'Fyll i namn och en giltig e-postadress.',
 			err_limit: 'För många förfrågningar just nu. Försök igen om en stund.',
 			err_limit_send: 'För många förfrågningar just nu. Skicka det du har, eller försök igen om en stund.',
@@ -116,6 +126,11 @@
 			return;
 		}
 		root.dbrReady = true;
+		var fallback = root.querySelector('.dbr__fallback');
+		if (fallback) {
+			fallback.hidden = true;
+			root.querySelector('.dbr__frame').hidden = false;
+		}
 
 		var $ = function (selector) {
 			return root.querySelector(selector);
@@ -195,6 +210,19 @@
 		}
 		function stick() {
 			fit();
+			bringIntoView();
+		}
+		/* The whole box in view while it is in use: a calm scroll, only as far as needed, and never past its top. */
+		function bringIntoView() {
+			if (!messages.length || stage === 'sent' || !root.contains(document.activeElement) && !busy) {
+				return;
+			}
+			var view = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+			var top = frame.getBoundingClientRect().top;
+			var by = Math.min(top + tall + 24 - view, top - 24);
+			if (by > 4) {
+				window.scrollBy({ top: by, behavior: reduce ? 'auto' : 'smooth' });
+			}
 		}
 		/* Room for a question, its options and the answer field, so the frame opens once instead of in steps. */
 		function reserve() {
@@ -823,6 +851,13 @@
 						submitAnswer();
 						return;
 					}
+					if (!picked.length && (UNSURE.test(label) || NONE.test(label))) {
+						chip.classList.add('is-picked');
+						ask.classList.add('is-picks');
+						input.value = label;
+						submitAnswer();
+						return;
+					}
 					var at = picked.indexOf(label);
 					if (at === -1) {
 						picked = picked.filter(function (other) {
@@ -882,6 +917,9 @@
 		 * has said is dark, the words between are muted.
 		 */
 		function briefText() {
+			if (!brief) {
+				return '';
+			}
 			if (brief.sentence) {
 				return brief.sentence;
 			}
@@ -1065,23 +1103,29 @@
 
 		/* The last two questions, name and email, are asked in the same box. They never go to the agent. */
 		var stage = '';
-		var person = { name: '', email: '' };
+		var person = { name: '', email: '', phone: '' };
+		var wantsCall = false; // They asked to be called: the second question is the phone number.
 
 		function askContact(which) {
 			stage = which;
 			finished = true;
 			skipBtn.hidden = true;
 			showChips([], false);
-			showQuestion(which === 'name' ? t.ask_name : t.ask_email);
+			var kind = {
+				name: { ask: t.ask_name, ph: t.name_ph, max: '120', fill: 'name', mode: 'text' },
+				email: { ask: t.ask_email, ph: t.email_ph, max: '190', fill: 'email', mode: 'email' },
+				phone: { ask: t.ask_phone, ph: t.phone_ph, max: '40', fill: 'tel', mode: 'tel' }
+			}[which];
+			showQuestion(kind.ask);
 			ask.hidden = false;
 			input.value = '';
-			input.setAttribute('maxlength', which === 'name' ? '120' : '190');
-			input.setAttribute('autocomplete', which);
-			input.setAttribute('inputmode', which === 'email' ? 'email' : 'text');
-			input.setAttribute('autocapitalize', which === 'email' ? 'none' : 'words');
-			input.setAttribute('aria-label', which === 'name' ? t.ask_name : t.ask_email);
+			input.setAttribute('maxlength', kind.max);
+			input.setAttribute('autocomplete', kind.fill);
+			input.setAttribute('inputmode', kind.mode);
+			input.setAttribute('autocapitalize', which === 'name' ? 'words' : 'none');
+			input.setAttribute('aria-label', kind.ask);
 			input.setAttribute('aria-invalid', 'false');
-			showPlaceholder(which === 'name' ? t.name_ph : t.email_ph);
+			showPlaceholder(kind.ph);
 			grow();
 			syncPlaceholder();
 			say('');
@@ -1096,18 +1140,18 @@
 		function sendBrief() {
 			say('');
 			setBusy(true);
-			post('send', { name: person.name, email: person.email, messages: messages.slice(), brief: brief, lang: lang })
+			post('send', { name: person.name, email: person.email, phone: person.phone, messages: messages.slice(), brief: brief, lang: lang })
 				.then(function (res) {
 					setBusy(false);
 					if (!res.ok || !res.data.ok) {
 						throw res;
 					}
 					stage = 'sent';
-					showReceipt(t.thanks.replace('%s', person.name.split(/\s+/)[0].replace(/[*]/g, '')));
+					showReceipt((wantsCall ? t.thanks_call : t.thanks).replace('%s', person.name.split(/\s+/)[0].replace(/[*]/g, '')));
 				})
 				.catch(function (res) {
 					setBusy(false);
-					input.value = person.email;
+					input.value = wantsCall ? person.phone : person.email;
 					grow();
 					syncPlaceholder();
 					say(res && res.status === 429 ? t.err_limit : t.err_send, true);
@@ -1122,7 +1166,21 @@
 					return;
 				}
 				person.name = text.slice(0, 120);
-				askContact('email');
+				askContact(wantsCall ? 'phone' : 'email');
+				return;
+			}
+			if (stage === 'phone') {
+				var digits = text.replace(/\D+/g, '').length;
+				if (!/^\+?[\d\s().\/-]+$/.test(text) || digits < 7 || digits > 15) {
+					input.setAttribute('aria-invalid', 'true');
+					say(t.err_phone, true);
+					input.focus();
+					return;
+				}
+				person.phone = text.slice(0, 40);
+				input.value = '';
+				grow();
+				sendBrief();
 				return;
 			}
 			if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) {
@@ -1148,7 +1206,8 @@
 			var text = input.value.trim().slice(0, messages.length ? MAX_REPLY : 1500);
 			if (text.length < (messages.length ? 1 : MIN_FIRST)) {
 				if (!messages.length) {
-					say(t.err_short, true);
+					/* Too short to tell the language: say it in both. */
+					say(config.mix ? TEXTS.sv.err_short + ' ' + TEXTS.en.err_short : t.err_short, true);
 					input.setAttribute('aria-invalid', 'true');
 				}
 				input.focus();
@@ -1187,6 +1246,7 @@
 			if (first) {
 				reserve();
 			}
+			bringIntoView();
 			askAgent(reveal)
 				.then(function (res) {
 					setBusy(false);
@@ -1196,7 +1256,8 @@
 					clearField();
 					var step = res.data.step;
 					messages.push({ role: 'assistant', text: step.message });
-					brief = step.brief;
+					brief = step.brief || brief;
+					wantsCall = !!step.call;
 					if (step.lang !== lang) {
 						lang = step.lang;
 						applyTexts();

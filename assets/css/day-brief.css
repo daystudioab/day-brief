@@ -774,3 +774,15 @@
 		transition: none;
 	}
 }
+
+/* Shown instead of the box when its script could not load. */
+.dbr .dbr__fallback {
+	padding: 0.9em;
+	background: rgba(62, 61, 57, 0.035);
+}
+
+.dbr .dbr__fallback a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.18em;
+}

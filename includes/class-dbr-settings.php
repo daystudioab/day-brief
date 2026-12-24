@@ -49,6 +49,7 @@ class Settings {
 
 		$out['model']        = isset( $input['model'] ) ? sanitize_text_field( $input['model'] ) : $old['model'];
 		$out['notify_email'] = isset( $input['notify_email'] ) ? sanitize_email( $input['notify_email'] ) : $old['notify_email'];
+		$out['public_email'] = isset( $input['public_email'] ) ? sanitize_email( $input['public_email'] ) : $old['public_email'];
 		$out['studio']       = isset( $input['studio'] ) ? sanitize_text_field( $input['studio'] ) : $old['studio'];
 		$out['services']     = isset( $input['services'] ) ? sanitize_textarea_field( $input['services'] ) : $old['services'];
 		$out['per_hour']     = isset( $input['per_hour'] ) ? max( 1, min( 500, absint( $input['per_hour'] ) ) ) : $old['per_hour'];
@@ -101,6 +102,10 @@ class Settings {
 					<tr>
 						<th scope="row"><label for="dbr-mail">Skicka förfrågningar till</label></th>
 						<td><input type="email" id="dbr-mail" name="<?php echo esc_attr( $name ); ?>[notify_email]" value="<?php echo esc_attr( $o['notify_email'] ); ?>" class="regular-text"></td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="dbr-public">Mejladress som visas om rutan inte kan laddas</label></th>
+						<td><input type="email" id="dbr-public" name="<?php echo esc_attr( $name ); ?>[public_email]" value="<?php echo esc_attr( $o['public_email'] ); ?>" class="regular-text"></td>
 					</tr>
 					<tr>
 						<th scope="row"><label for="dbr-studio">Så beskrivs studion för AI:n</label></th>
