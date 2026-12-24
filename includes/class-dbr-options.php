@@ -26,13 +26,16 @@ class Options {
 			'services'     => implode(
 				"\n",
 				array(
-					'Brand identity | Logo, visual identity, art direction, guidelines | | Varumärkesidentitet',
+					'Brand identity | Logo, visual identity, art direction, guidelines, packaging, signs and vehicle graphics, magazines and print | | Varumärkesidentitet',
 					'Motion design | Animation and moving images for web, social media and campaigns | | Rörlig design',
-					'Website | Design and build of a marketing or company website | | Webbplats',
+					'Website | Design and build of websites, changes to an existing site, hosting and support, integrations and custom plugins, app interface design and app development | | Webbplats',
 					'E-commerce | Online store design and build, for example on Shopify | | E-handel',
-					'AI | Creative workflows, brand-trained agents, design automation, SEO and AI search | | AI',
+					'AI | Creative workflows, brand-trained agents, AI-generated images and film, SEO and AI search | | AI',
+					'Marketing | Google Ads, social media ads, newsletters, social media content, ongoing SEO, copywriting | | Marknadsföring',
 				)
 			),
+			// What the studio says no to, one line of plain words.
+			'not_offered'  => 'Photography, filming on location, bookkeeping, legal advice',
 			'per_hour'     => 40,
 			'per_day'      => 600,
 		);
@@ -58,6 +61,21 @@ class Options {
 					'Brand identity | Logo, visual identity, art direction, guidelines',
 				),
 				(string) $saved['services']
+			);
+			// 0.4.43: the full list of what the studio does. Again only the untouched standard lines, so
+			// a line the owner has changed or removed is left alone.
+			$saved['services'] = preg_replace(
+				array(
+					'/^(Brand identity \|) Logo, visual identity, art direction, guidelines(?=\s*(?:\||$))/m',
+					'/^(Website \|) Design and build of a marketing or company website(?=\s*(?:\||$))/m',
+					'/^(AI \|) Creative workflows, brand-trained agents, design automation, SEO and AI search((?: *\|[^\r\n]*)?)/m',
+				),
+				array(
+					'$1 Logo, visual identity, art direction, guidelines, packaging, signs and vehicle graphics, magazines and print',
+					'$1 Design and build of websites, changes to an existing site, hosting and support, integrations and custom plugins, app interface design and app development',
+					'$1 Creative workflows, brand-trained agents, AI-generated images and film, SEO and AI search$2' . "\n" . 'Marketing | Google Ads, social media ads, newsletters, social media content, ongoing SEO, copywriting | | Marknadsföring',
+				),
+				$saved['services']
 			);
 		}
 		return wp_parse_args( $saved, self::defaults() );
@@ -119,6 +137,7 @@ class Options {
 			'websites'       => 'Webbplats',
 			'e-commerce'     => 'E-handel',
 			'ai'             => 'AI',
+			'marketing'      => 'Marknadsföring',
 		);
 		$out   = array();
 		foreach ( self::services() as $service ) {

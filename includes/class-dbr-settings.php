@@ -52,6 +52,7 @@ class Settings {
 		$out['public_email'] = isset( $input['public_email'] ) ? sanitize_email( $input['public_email'] ) : $old['public_email'];
 		$out['studio']       = isset( $input['studio'] ) ? sanitize_text_field( $input['studio'] ) : $old['studio'];
 		$out['services']     = isset( $input['services'] ) ? sanitize_textarea_field( $input['services'] ) : $old['services'];
+		$out['not_offered']  = isset( $input['not_offered'] ) ? sanitize_text_field( $input['not_offered'] ) : $old['not_offered'];
 		$out['per_hour']     = isset( $input['per_hour'] ) ? max( 1, min( 500, absint( $input['per_hour'] ) ) ) : $old['per_hour'];
 		$out['per_day']      = isset( $input['per_day'] ) ? max( 1, min( 20000, absint( $input['per_day'] ) ) ) : $old['per_day'];
 		return $out;
@@ -118,6 +119,12 @@ class Settings {
 							<p class="description">En tjänst per rad: <code>Namn | vad den omfattar | budgetintervall | svenskt namn</code>. Budget och svenskt namn är valfria, till exempel <code>Website | Design and build | €8,000–20,000 | Webbplats</code>.</p>
 							<p class="description">Det svenska namnet visas i briefen när besökaren skriver på svenska. Standardtjänsterna har svenska namn även om fältet är tomt.</p>
 							<p class="description">Står det intervall här föreslår agenten dem som svarsalternativ. Annars frågar den öppet efter budget. Agenten hittar aldrig på egna belopp: budgeten i briefen är antingen ett intervall härifrån eller besökarens egna siffror.</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="dbr-not">Det här gör vi inte</label></th>
+						<td><input type="text" id="dbr-not" name="<?php echo esc_attr( $name ); ?>[not_offered]" value="<?php echo esc_attr( $o['not_offered'] ); ?>" class="large-text">
+							<p class="description">Skriv med komman emellan. Agenten säger rakt ut att ni inte gör det. Sådant som varken står här eller bland tjänsterna tackar den också nej till.</p>
 						</td>
 					</tr>
 					<tr>

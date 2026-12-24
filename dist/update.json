@@ -1,11 +1,11 @@
 {
-  "version": "0.4.42",
-  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.42.zip",
-  "sha256": "30051d696e64e830f016e795803f565dc5639bcea2df091b5a4cb08c2ecf0731",
+  "version": "0.4.43",
+  "package": "https://raw.githubusercontent.com/daystudioab/day-brief/main/dist/day-brief-0.4.43.zip",
+  "sha256": "ef0b69ef4e860915e88e5bc19b3eb05c237c8b0cb9d3b88196be97bfde9f42c6",
   "requires": "6.0",
   "requires_php": "7.4",
   "date": "2026-12-24",
   "changes": [
-    "Snabbare väg till samtal, högst tre frågor när allt är känt, tydligt nej till det studion inte gör, reservlösning om skriptet inte laddas"
+    "Komplett tjänstelista med marknadsföring, fält för det studion inte gör, snygg utgång vid nej tack, frågor fördelade på alla behov"
   ]
 }

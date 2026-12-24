@@ -97,6 +97,7 @@ DAY Studio AB · [studioday.se](https://studioday.se)
 
 ## Versioner
 
+- **0.4.43** – Tjänstelistan är komplett, med Marknadsföring som ny rad (Google-annonser, annonser i sociala medier, nyhetsbrev, innehåll, SEO och texter). Rader du själv har ändrat rörs inte. Nytt fält: Det här gör vi inte. Den som tackar nej får ett tack, och rutan börjar om. Vid flera behov fördelas frågorna mellan dem. Frågor om vad som är först eller viktigast har ett enda svar.
 - **0.4.42** – Vill besökaren prata med någon går rutan direkt till namn och telefonnummer. Den som redan gett tidsplan och budget får högst tre frågor. Agenten säger rakt ut vad studion inte gör, frågar inte om det som valts bort och svarar bättre på prisfrågor. Ett ord räcker som start. Hela rutan rullas mjukt in i bild. Ett nej går direkt vidare även vid flerval. Kan skriptet inte laddas försöker rutan en gång till och visar sedan mejladressen.
 - **0.4.41** – Namnfältet säger bara Namn, på engelska Name.
 - **0.4.40** – Agenten hoppar inte längre över steg: frågor om telefonnummer eller kontaktformulär på sajten stoppas inte, och tidsplan och budget frågas alltid innan samtalet avslutas. Vid flerval går inget vidare förrän man klickar på Fortsätt.

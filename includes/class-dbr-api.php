@@ -240,6 +240,24 @@ class Api {
 		if ( self::visitor_turns( $messages ) > self::MAX_TURNS ) {
 			return new WP_Error( 'dbr_done', 'The conversation is complete.', array( 'status' => 400 ) );
 		}
+		if ( self::declines( $messages ) ) {
+			// They wanted something the studio does not do, and nothing else: a thank you, and the box starts over.
+			$lang = self::visitor_lang( $messages );
+			return rest_ensure_response(
+				array(
+					'step' => array(
+						'lang'        => $lang,
+						'message'     => 'sv' === $lang ? 'Tack för att du hörde av dig.' : 'Thanks for getting in touch.',
+						'suggestions' => array(),
+						'multi'       => false,
+						'solo'        => array(),
+						'brief'       => null,
+						'done'        => false,
+						'end'         => true,
+					),
+				)
+			);
+		}
 		if ( self::wants_call( $messages ) ) {
 			// They want to talk to a person: no more questions, straight to name and phone.
 			$lang = self::visitor_lang( $messages );
@@ -495,6 +513,8 @@ class Api {
 				'- Ask about what is missing and matters most for a quote, in roughly this order: what they need and why, the scope or features, the deadline, the budget. Skip anything they already answered.',
 				'- Before you write a question, look for its answer in everything the visitor has said, also in other words. If the answer is there or follows from it, the question is taken: ask the next thing instead. A visitor who wants purchases online has already said yes to an online store, so do not ask whether they want to sell online; ask for example how many products they have.',
 				'- Ask only what would change the quote. Do not ask what nearly every project of that kind has or what follows from the business: an architect shows projects, a company site has contact details. Do not suggest extras nobody has mentioned one after another.',
+				'- When the visitor has asked for several things, spread the questions: each one is about a different thing, and the one they have said least about comes first. Never use all questions on one of them.',
+				'- A question about what comes first, matters most or is the main thing has one answer: set multi to false.',
 				'- An option the visitor did not pick is a no. Never ask about it again.',
 				'- When the visitor has already given both the deadline and the budget, ask at most ' . self::MAX_KNOWN . ' questions, then set done to true.',
 				'- When the first message is only a word or two, treat it as the kind of project and ask what matters most about it.',
@@ -504,7 +524,7 @@ class Api {
 				$budget_rule,
 				'- project_types are fixed labels: copy the service names above exactly.' . ( $sv ? ' Every other field of the brief is in Swedish, with no English words ("Webbutik", not "Online store").' : '' ),
 				'- Never state or estimate a price yourself, and never promise a delivery date or a discount. If the visitor asks what it costs, answer with this sentence and then your next question, which must not be about their budget in that same message: ' . ( $sv ? '"Det beror på omfattningen, så vi återkommer med en offert."' : '"It depends on the scope, so we will get back to you with a quote."' ),
-				'- The studio does only what is on the service list. When the visitor asks for something else, such as bookkeeping, running ads or legal advice, say plainly in one short sentence that the studio does not do that, then ask about what it can help with. Never ask about the thing itself, never put it in suggestions, scope or project_types, and never let the visitor believe it is included.',
+				'- The studio does what is on the service list, and small things that naturally belong to it, such as a business card with a new logo. When the visitor asks for something else, ' . ( Options::get( 'not_offered' ) ? 'or for any of this: ' . Options::get( 'not_offered' ) . ', ' : '' ) . 'say plainly in one short sentence that the studio does not do that, then ask about what it can help with. Never ask about the thing itself, never put it in suggestions, scope or project_types, and never let the visitor believe it is included.',
 				'- brief: a very short summary, updated every turn from everything the visitor has said. project_types only from the service names above. goal is a phrase of at most eight words, not a full sentence. scope is at most five deliverables or features the visitor has asked for or accepted, each two or three words. timeline and budget are at most four words each, and empty until the visitor has given them. Use only what the visitor said. Each fact stands in one field only: goal says what they want to achieve or for whom, never the same thing as project_types in other words, and is empty until you know more than the type of project; scope lists only what neither project_types nor goal already says, and is empty when there is nothing more.',
 				'- brief.sentence: the same brief as running text, read by the visitor as a receipt when everything is sent. One short sentence, or two, at most 28 words in all, in the visitor\'s language and in natural prose, without labels or lists. Say each thing once: join what belongs together (\'to sell 20 to 100 products online and take bookings\', not first \'sell products\' and later \'20 to 100 products\'). Put asterisks around each thing the visitor has told you, the whole phrase, and leave the words between them bare, like this: ' . ( $sv
 					? '"En ny *hemsida* med *produkter* och *bokning*, klar *inom tre månader*. Budget runt *80 000 kronor*."'
@@ -764,6 +784,10 @@ class Api {
 		if ( count( $free ) < 2 ) {
 			return false;
 		}
+		// "First", "most" and "main" have one answer.
+		if ( preg_match( '/\b(f[öo]rst|viktigast\w*|fr[äa]mst|mest|helst|huvudsaklig\w*|first|most|main|mainly|primary|primarily|top priority)\b/iu', $message ) ) {
+			return false;
+		}
 		if ( $asked ) {
 			return true;
 		}
@@ -829,6 +853,29 @@ class Api {
 		$months = 'jan(uari|uary)?|feb(ruari|ruary)?|mars|march|april|maj|may|jun[ie]|jul[iy]|aug(usti|ust)?|sep(tember)?|o[ck]t(ober)?|nov(ember)?|dec(ember)?|v[åa]ren|sommaren|h[öo]sten|vintern|jul|p[åa]sk|spring|summer|autumn|fall|winter|christmas|easter|q[1-4]';
 		$when   = preg_match( '/\b(till|innan|f[öo]re|senast|klart?|i|before|by|in|until|launch)\s+((den|the|early|late|mid|b[öo]rjan av|slutet av|end of)\s+)?(\d{1,2}(st|nd|rd|th)?\s+(of\s+)?)?(' . $months . ')\b|\b(inom|within|in|om)\s+\S+\s+(veck\w+|m[åa]nad\w*|weeks?|months?)\b|\b(snarast|s[åa] snart som m[öo]jligt|asap|as soon as possible)\b/iu', $text );
 		return $budget && $when;
+	}
+
+	/**
+	 * True when the studio has said what it does not do and offered something else, and the visitor
+	 * says no. A no to a question about their project is an answer, not a goodbye.
+	 */
+	private static function declines( $messages ) {
+		$count = count( $messages );
+		if ( $count < 3 || 'user' !== $messages[ $count - 1 ]['role'] ) {
+			return false;
+		}
+		$no = '/^\s*(nej|n[äa]|no|nope)?[,.! ]*(tack|tack [äa]nd[åa]|thanks|thank you|inget( annat| mer)?|nothing( else)?|det var allt|that.?s all)?[.! ]*$/iu';
+		// Never lose a lead: every answer after the first message is a no, the studio has turned the
+		// request down, and nothing the studio does has been mentioned.
+		$refused = false;
+		foreach ( $messages as $i => $item ) {
+			if ( 'assistant' === $item['role'] ) {
+				$refused = $refused || preg_match( '/\b(g[öo]r vi (tyv[äa]rr )?inte|vi g[öo]r (tyv[äa]rr )?inte|(do not|don.?t) (do|offer))\b/iu', $item['text'] );
+			} elseif ( $i > 0 && ! preg_match( $no, $item['text'] ) ) {
+				return false;
+			}
+		}
+		return $refused && ! preg_match( '/(hemsid|sajt|webb|butik|logg|logo|design|grafisk|identitet|varum[äa]rk|skylt|f[öo]rpack|tidning|broschyr|trycksak|annons|nyhetsbrev|\bapp|\bai\b|agent|anim|film|\bseo\b|texte?r|website|\bsite|store|shop|brand|identity|packag|sign(s|age)|magazine|\bads?\b|newsletter|copy|social)/iu', $messages[0]['text'] );
 	}
 
 	/**

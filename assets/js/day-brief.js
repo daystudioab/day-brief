@@ -17,6 +17,7 @@
 	var END_MS = 2000; // The finished text is left to read.
 	var GONE_MS = 550; // It fades out.
 	var SETTLE_MS = 1150; // The blocks around glide into place.
+	var BYE_MS = 3200; // The goodbye stands before the box starts over.
 	var HOLD_MS = 2200; // How long a finished prompt stands.
 
 	var TEXTS = {
@@ -162,6 +163,7 @@
 
 		var pageLang = (document.documentElement.getAttribute('lang') || '').toLowerCase().indexOf('sv') === 0 ? 'sv' : 'en';
 		var lang = config.lang === 'sv' || config.lang === 'en' ? config.lang : pageLang;
+		var firstLang = lang;
 		var t = TEXTS[lang];
 
 		var messages = [];
@@ -1133,6 +1135,41 @@
 			stick();
 		}
 
+		/* Nothing more to ask: a thank you in the box, and after a moment it is new again. */
+		function sayGoodbye(text) {
+			stage = 'bye';
+			showChips([], false);
+			showQuestion(text);
+			ask.hidden = true;
+			say('');
+			setTimeout(startOver, BYE_MS);
+		}
+
+		function startOver() {
+			messages = [];
+			brief = null;
+			stage = '';
+			finished = false;
+			wantsCall = false;
+			revealed = false;
+			shown = { list: [], multi: false };
+			lang = firstLang;
+			ask.hidden = false;
+			showQuestion('');
+			clearField();
+			input.setAttribute('maxlength', '1500');
+			input.removeAttribute('aria-invalid');
+			applyTexts();
+			setFocus(false);
+			tall = 0;
+			fit();
+			if (document.activeElement !== input) {
+				startRotation();
+			} else {
+				showPlaceholder(phList()[0] || t.first_label);
+			}
+		}
+
 		function finish() {
 			askContact('name');
 		}
@@ -1196,7 +1233,7 @@
 		}
 
 		function submitAnswer() {
-			if (busy || stage === 'sent') {
+			if (busy || stage === 'sent' || stage === 'bye') {
 				return;
 			}
 			if (stage) {
@@ -1256,6 +1293,12 @@
 					clearField();
 					var step = res.data.step;
 					messages.push({ role: 'assistant', text: step.message });
+					if (step.end) {
+						lang = step.lang;
+						applyTexts();
+						sayGoodbye(step.message);
+						return;
+					}
 					brief = step.brief || brief;
 					wantsCall = !!step.call;
 					if (step.lang !== lang) {
